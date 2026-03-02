@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录/注册 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 登录/注册表单（独立页面） -->
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-container auth-layout">
+                <!-- 左侧品牌/插画 -->
+                <div class="auth-hero">
+                    <div class="auth-hero-top">
+                        <div class="auth-hero-logo">淘淘购物</div>
+                        <div class="auth-hero-badge">安全·加密</div>
+                    </div>
+                    <div class="auth-hero-logo-block">
+                        <div class="logo-circle">
+                            <span class="logo-icon">🛒</span>
+                        </div>
+                        <div class="auth-hero-logo-text">
+                            <h1>欢迎回来</h1>
+                            <p>登录您的账户以继续购物</p>
+                        </div>
+                    </div>
+                    <h2>发现好物 · 安心下单</h2>
+                    <p class="auth-hero-sub">大牌直降 · 会员专享 · 安全支付 · 极速配送</p>
+
+                    <div class="auth-hero-grid">
+                        <div class="auth-hero-tile">
+                            <div class="tile-icon">🚚</div>
+                            <div class="tile-text">
+                                <div class="tile-title">次日达</div>
+                                <div class="tile-sub">覆盖主流城市</div>
+                            </div>
+                        </div>
+                        <div class="auth-hero-tile">
+                            <div class="tile-icon">🛡️</div>
+                            <div class="tile-text">
+                                <div class="tile-title">正品保障</div>
+                                <div class="tile-sub">品牌直采 / 严选仓配</div>
+                            </div>
+                        </div>
+                        <div class="auth-hero-tile">
+                            <div class="tile-icon">💳</div>
+                            <div class="tile-text">
+                                <div class="tile-title">多种支付</div>
+                                <div class="tile-sub">银行卡 / 钱包 / 花呗</div>
+                            </div>
+                        </div>
+                        <div class="auth-hero-tile">
+                            <div class="tile-icon">📦</div>
+                            <div class="tile-text">
+                                <div class="tile-title">无忧退换</div>
+                                <div class="tile-sub">7天无理由</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="auth-hero-illustration">
+                        <div class="auth-hero-circle"></div>
+                        <div class="auth-hero-card">
+                            <div class="auth-hero-card-icon">🛍️</div>
+                            <div class="auth-hero-card-text">
+                                <div class="auth-hero-card-title">今日精选</div>
+                                <div class="auth-hero-card-sub">爆款直降 · 限时满减</div>
+                            </div>
+                        </div>
+                        <div class="auth-hero-floating"></div>
+                    </div>
+                </div>
+
+                <!-- 右侧表单 -->
+                <div class="auth-panel">
+                    <div class="auth-tabs single">
+                        <button class="auth-tab active" id="loginTab">
+                            <span class="tab-text">登录</span>
+                        </button>
+                    </div>
+
+                    <div class="auth-form" id="loginForm">
+                        <div class="form-group">
+                            <label>
+                                <span class="label-icon">👤</span>
+                                用户名/邮箱
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="text" id="loginUsername" placeholder="请输入用户名或邮箱" autocomplete="username">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>
+                                <span class="label-icon">🔒</span>
+                                密码
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="password" id="loginPassword" placeholder="请输入密码" autocomplete="current-password">
+                                <button type="button" class="password-toggle modern" onclick="togglePassword('loginPassword')" aria-label="切换密码显示">
+                                    <span class="eye-icon eye-closed" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" id="rememberMe">
+                                <span>记住我</span>
+                            </label>
+                            <a href="#" class="forgot-password">忘记密码？</a>
+                        </div>
+                        <button id="loginSubmitBtn" class="btn btn-primary btn-block btn-auth" onclick="handleLogin()">
+                            <span class="btn-icon">→</span>
+                            <span>立即登录</span>
+                        </button>
+                        <div class="auth-tip">
+                            <p>请使用注册页创建账号后登录（后台已接入数据库与加密）</p>
+                        </div>
+                        <div class="auth-divider">
+                            <span>或</span>
+                        </div>
+                        <div class="social-login">
+                            <button class="social-btn social-wechat" onclick="showToast('微信登录功能开发中', 'info', '提示')">
+                                <span>微信</span>
+                            </button>
+                            <button class="social-btn social-qq" onclick="showToast('QQ登录功能开发中', 'info', '提示')">
+                                <span>QQ</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-secondary btn-block btn-auth" onclick="window.location.href='register.html'">
+                            <span class="btn-icon">✍️</span>
+                            <span>没有账号？去注册</span>
+                        </button>
+                        <div class="auth-message" id="loginMessage"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 页面加载时，如果 URL 中有 username 参数，自动填充
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const username = urlParams.get('username');
+            if (username) {
+                const usernameInput = document.getElementById('loginUsername');
+                if (usernameInput) {
+                    usernameInput.value = decodeURIComponent(username);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+

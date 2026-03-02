@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品分类 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearchInput(event)" onfocus="showSearchPanel()" onblur="hideSearchPanel()">
+                    <button onclick="performSearch()">搜索</button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                    <!-- 搜索面板：热门搜索词和搜索历史 -->
+                    <div class="search-panel" id="searchPanel">
+                        <div class="search-panel-section">
+                            <div class="search-panel-title">热门搜索</div>
+                            <div class="hot-search-tags" id="hotSearchTags"></div>
+                        </div>
+                        <div class="search-panel-section" id="searchHistorySection" style="display: none;">
+                            <div class="search-panel-title">
+                                搜索历史
+                                <span class="clear-history" onclick="clearSearchHistory(event)">清除</span>
+                            </div>
+                            <div class="search-history-list" id="searchHistoryList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <section class="breadcrumb-section">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">首页</a>
+                <span class="breadcrumb-separator">></span>
+                <span id="breadcrumbCategory">商品分类</span>
+                <span id="breadcrumbSubcategory" style="display: none;">
+                    <span class="breadcrumb-separator">></span>
+                    <span id="breadcrumbSubcategoryName"></span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分类页面主体 -->
+    <section class="category-page">
+        <div class="container">
+            <div class="category-layout">
+                <!-- 左侧分类导航 -->
+                <aside class="category-sidebar">
+                    <div class="category-sidebar-header">
+                        <h3>商品分类</h3>
+                    </div>
+                    <div class="category-nav" id="categoryNav">
+                        <!-- 分类列表将通过JS动态加载 -->
+                    </div>
+                </aside>
+
+                <!-- 右侧商品展示区域 -->
+                <main class="category-main">
+                    <!-- 筛选和排序工具栏 -->
+                    <div class="category-toolbar">
+                        <div class="toolbar-left">
+                            <span class="toolbar-label">筛选：</span>
+                            <select id="priceFilter" class="toolbar-select" onchange="applyCategoryFilters()">
+                                <option value="">价格</option>
+                                <option value="0-100">0-100元</option>
+                                <option value="100-500">100-500元</option>
+                                <option value="500-1000">500-1000元</option>
+                                <option value="1000-5000">1000-5000元</option>
+                                <option value="5000-">5000元以上</option>
+                            </select>
+                            <select id="sortFilter" class="toolbar-select" onchange="applyCategoryFilters()">
+                                <option value="recommended">智能推荐</option>
+                                <option value="sales">销量最高</option>
+                                <option value="price-asc">价格从低到高</option>
+                                <option value="price-desc">价格从高到低</option>
+                                <option value="rating">评分最高</option>
+                                <option value="newest">最新上架</option>
+                            </select>
+                        </div>
+                        <div class="toolbar-right">
+                            <span id="productCount" class="product-count">共找到 0 件商品</span>
+                        </div>
+                    </div>
+
+                    <!-- 加载骨架屏 -->
+                    <div class="products-skeleton" id="productsSkeleton" style="display: none;">
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+
+                    <!-- 商品网格 -->
+                    <div class="products-grid" id="categoryProducts">
+                        <!-- 商品列表将通过JS动态加载 -->
+                    </div>
+
+                    <!-- 空状态 -->
+                    <div class="empty-state" id="emptyState" style="display: none;">
+                        <div class="empty-icon">📦</div>
+                        <div class="empty-text">该分类下暂无商品</div>
+                        <a href="index.html" class="empty-link">返回首页</a>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 页面加载时初始化分类页面
+        window.addEventListener('DOMContentLoaded', function() {
+            initCategoryPage();
+        });
+    </script>
+</body>
+</html>
+

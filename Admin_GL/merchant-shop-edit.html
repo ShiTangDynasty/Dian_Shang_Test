@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitleTag">编辑店铺 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item active" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="javascript:history.back()" class="back-link">← 返回</a>
+                    <h1 id="pageTitle">编辑店铺</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 表单内容 -->
+            <div class="form-container" id="formContainer">
+                <!-- 加载状态 -->
+                <div class="loading-state" id="loadingState">
+                    <div class="loading-spinner"></div>
+                    <p>加载中...</p>
+                </div>
+
+                <!-- 表单内容 -->
+                <div id="formContent" class="form-content u-display-none">
+                    <form id="shopForm" onsubmit="handleSubmit(event)">
+                        <input type="hidden" id="shopId">
+                        <input type="hidden" id="accountId">
+
+                        <!-- 基本信息卡片 -->
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h2>店铺信息</h2>
+                            </div>
+
+                            <!-- Logo上传区域 -->
+                            <div class="form-group avatar-group">
+                                <label>店铺Logo</label>
+                                <div class="avatar-upload-container">
+                                    <div class="avatar-preview" id="logoPreview">
+                                        <img id="logoImage" src="" alt="Logo预览" class="u-display-none">
+                                        <div class="avatar-placeholder" id="logoPlaceholder">
+                                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                                                <line x1="9" y1="9" x2="9.01" y2="9"/>
+                                                <line x1="15" y1="9" x2="15.01" y2="9"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="avatar-upload-controls">
+                                        <label for="logoInput" class="btn-avatar-upload">
+                                            <span>📷</span> 选择Logo
+                                        </label>
+                                        <input type="file" id="logoInput" accept="image/*" class="u-display-none" onchange="handleLogoSelect(event)">
+                                        <button type="button" id="removeLogoBtn" onclick="removeLogo()" class="btn-avatar-remove u-display-none">
+                                            <span>🗑️</span> 移除
+                                        </button>
+                                    </div>
+                                    <small class="form-hint">支持 JPG、PNG 格式，大小不超过 2MB</small>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>店铺名称 <span class="required">*</span></label>
+                                    <input type="text" id="shopName" required placeholder="请输入店铺名称" maxlength="100">
+                                    <div class="field-error" id="shopName-error"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>店铺评分</label>
+                                    <div class="rating-input-wrapper">
+                                        <input type="number" id="rating" placeholder="0.00" min="0" max="5" step="0.01">
+                                        <span class="rating-unit">分</span>
+                                    </div>
+                                    <small class="form-hint">评分范围 0.00 - 5.00</small>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>店铺描述</label>
+                                <textarea id="description" rows="4" placeholder="请输入店铺描述" maxlength="1000"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 联系方式卡片 -->
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h2>联系方式</h2>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>联系人姓名</label>
+                                    <input type="text" id="contactName" placeholder="请输入联系人姓名" maxlength="50">
+                                </div>
+                                <div class="form-group">
+                                    <label>联系人电话</label>
+                                    <input type="tel" id="contactPhone" placeholder="请输入联系人电话" maxlength="20">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>联系人邮箱</label>
+                                    <input type="email" id="contactEmail" placeholder="请输入联系人邮箱">
+                                </div>
+                                <div class="form-group">
+                                    <label>店铺电话</label>
+                                    <input type="tel" id="phone" placeholder="请输入店铺电话" maxlength="20">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 地址信息卡片 -->
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h2>地址信息</h2>
+                            </div>
+                            <div class="form-group">
+                                <label>所在地区</label>
+                                <div class="address-selector">
+                                    <div class="form-group">
+                                        <select id="shopProvince" onchange="onProvinceChange('shop')">
+                                            <option value="">-- 请选择省份 --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="shopCity" onchange="onCityChange('shop')" disabled>
+                                            <option value="">-- 请选择城市 --</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="shopDistrict" disabled>
+                                            <option value="">-- 请选择区县 --</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>详细地址</label>
+                                <input type="text" id="shopAddressDetail" placeholder="请输入详细地址（如街道、门牌号）" maxlength="255">
+                            </div>
+                        </div>
+
+                        <!-- 统计数据卡片 -->
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h2>统计数据</h2>
+                            </div>
+                            <div class="form-group">
+                                <label>粉丝数量</label>
+                                <input type="number" id="followersCount" placeholder="0" min="0">
+                            </div>
+                        </div>
+
+                        <!-- 营业信息卡片 -->
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h2>营业信息</h2>
+                            </div>
+
+                            <!-- 店铺状态 -->
+                            <div class="form-group">
+                                <label>店铺状态</label>
+                                <select id="shopStatus">
+                                    <option value="0">营业中</option>
+                                    <option value="1">已打烊</option>
+                                </select>
+                                <small class="form-hint">设置店铺是否对外营业</small>
+                            </div>
+
+                            <!-- 营业时间配置 -->
+                            <div class="form-group">
+                                <label>营业时间</label>
+                                <div class="operating-hours-container" id="operatingHoursContainer">
+                                    <!-- 时段项将由 JS 动态生成 -->
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="addOperatingHour()">
+                                    <span>+</span> 添加营业时段
+                                </button>
+                            </div>
+
+                            <!-- 店铺公告 -->
+                            <div class="form-group">
+                                <label>店铺公告</label>
+                                <textarea id="shopNotice" rows="4" placeholder="请输入店铺公告内容（如优惠信息、营业时间变更等）" maxlength="500"></textarea>
+                                <small class="form-hint">最多 500 字</small>
+                            </div>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="form-actions sticky">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <span>💾</span> 保存
+                            </button>
+                            <a href="javascript:history.back()" class="btn btn-secondary btn-lg">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/china-address-data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 当前页面状态
+        let pageState = {
+            mode: 'edit', // 'edit' 或 'add'
+            shopId: null,
+            accountId: null,
+            shop: null,
+            newLogo: null,
+            isLoading: false,
+            operatingHours: [] // 营业时间配置
+        };
+
+        // 初始化页面
+        function initPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 初始化地址选择器
+            initAddressSelector('shop');
+
+            // 初始化拖拽上传
+            initDragDropUpload();
+
+            // 初始化字段监听
+            initFieldListeners();
+            initAddressFieldLinkage();
+            initHistoryTracking();
+
+            // 初始化营业时间容器
+            initOperatingHoursContainer();
+
+            // 检查URL参数
+            checkUrlParams();
+        }
+
+        // 检查URL参数
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shopId = urlParams.get('id');
+            const accountId = urlParams.get('accountId');
+
+            if (shopId && !isNaN(parseInt(shopId))) {
+                pageState.mode = 'edit';
+                pageState.shopId = parseInt(shopId);
+                pageState.accountId = accountId ? parseInt(accountId) : null;
+                loadShopDetail();
+            } else {
+                pageState.mode = 'add';
+                pageState.accountId = accountId ? parseInt(accountId) : null;
+                initAddMode();
+
+                // 新增模式下加载草稿
+                loadDraft();
+
+                // 启动自动保存定时器
+                setInterval(function() {
+                    if (pageState.mode === 'add') {
+                        saveDraft();
+                    }
+                }, 30000);
+            }
+        }
+
+        // 初始化新增模式
+        function initAddMode() {
+            const pageTitleEl = document.getElementById('pageTitle');
+            const pageTitleTagEl = document.getElementById('pageTitleTag');
+            const accountIdEl = document.getElementById('accountId');
+
+            if (pageTitleEl) pageTitleEl.textContent = '新增店铺';
+            if (pageTitleTagEl) pageTitleTagEl.textContent = '新增店铺 - 管理员后台';
+            if (accountIdEl) accountIdEl.value = pageState.accountId || '';
+
+            // 默认店铺状态为营业中
+            document.getElementById('shopStatus').value = '0';
+
+            // 初始化营业时间（添加一个默认时段）
+            pageState.operatingHours = [
+                { id: generateId(), start: '08:00', end: '22:00', label: '' }
+            ];
+            renderOperatingHours();
+
+            showForm();
+        }
+
+        // 加载店铺详情
+        async function loadShopDetail() {
+            if (pageState.isLoading) return;
+            pageState.isLoading = true;
+
+            showLoading();
+
+            try {
+                const result = await getMerchantShopDetailAPI(pageState.shopId);
+
+                if (result.success && result.data) {
+                    pageState.shop = result.data;
+                    renderForm();
+                } else {
+                    showToast('店铺不存在', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'merchant-info.html';
+                    }, 1500);
+                }
+            } catch (error) {
+                console.error('加载店铺详情错误:', error);
+                showToast('加载失败：' + error.message, 'error');
+                setTimeout(() => {
+                    window.history.back();
+                }, 1500);
+            } finally {
+                pageState.isLoading = false;
+            }
+        }
+
+        // 渲染表单
+        function renderForm() {
+            const shop = pageState.shop;
+
+            document.getElementById('shopId').value = shop.id;
+            document.getElementById('accountId').value = pageState.accountId || shop.merchantId;
+            document.getElementById('shopName').value = shop.shopName || '';
+            document.getElementById('rating').value = shop.rating || 0;
+            document.getElementById('description').value = shop.description || '';
+            document.getElementById('contactName').value = shop.contactName || '';
+            document.getElementById('contactPhone').value = shop.contactPhone || '';
+            document.getElementById('contactEmail').value = shop.contactEmail || '';
+            document.getElementById('phone').value = shop.phone || '';
+            document.getElementById('shopAddressDetail').value = (shop.address && shop.address.detail) || '';
+            document.getElementById('followersCount').value = shop.followersCount || 0;
+
+            // 店铺状态
+            document.getElementById('shopStatus').value = shop.status || '0';
+
+            // 店铺公告
+            document.getElementById('shopNotice').value = shop.notice || '';
+
+            // 营业时间
+            pageState.operatingHours = shop.operatingHours || [];
+            renderOperatingHours();
+
+            // Logo预览
+            updateLogoPreview(shop.logo);
+
+            // 设置地址选择器
+            const addressData = shop.address || {};
+            setAddressSelector('shop', {
+                province: addressData.province || '',
+                provinceCode: addressData.provinceCode || '',
+                city: addressData.city || '',
+                cityCode: addressData.cityCode || '',
+                district: addressData.district || '',
+                districtCode: addressData.districtCode || '',
+                detail: addressData.detail || ''
+            });
+
+            showForm();
+        }
+
+        // 显示表单
+        function showForm() {
+            hideElement(document.getElementById('loadingState'));
+            showElementAs(document.getElementById('formContent'), 'block');
+        }
+
+        // 显示加载
+        function showLoading() {
+            showElementAs(document.getElementById('loadingState'), 'flex');
+            hideElement(document.getElementById('formContent'));
+        }
+
+        // ==================== 图片压缩功能 ====================
+
+        /**
+         * 压缩图片（最大宽度/高度 300px，质量 0.8）
+         * @param {File} file - 原始图片文件
+         * @param {number} maxWidth - 最大宽度（默认300）
+         * @param {number} maxHeight - 最大高度（默认300）
+         * @param {number} quality - 压缩质量（默认0.8）
+         * @returns {Promise<string>} - 压缩后的 Base64 数据
+         */
+        function compressImage(file, maxWidth = 300, maxHeight = 300, quality = 0.8) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        // 计算缩放比例
+                        if (width > maxWidth || height > maxHeight) {
+                            const ratio = Math.min(maxWidth / width, maxHeight / height);
+                            width = Math.floor(width * ratio);
+                            height = Math.floor(height * ratio);
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // 输出压缩后的图片
+                        const compressedData = canvas.toDataURL('image/jpeg', quality);
+                        resolve(compressedData);
+                    };
+                    img.onerror = function(error) {
+                        reject(error);
+                    };
+                };
+                reader.onerror = function(error) {
+                    reject(error);
+                };
+            });
+        }
+
+        // ==================== Logo处理 ====================
+
+        function handleLogoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // 验证文件大小（2MB）
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('图片大小不能超过2MB', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            // 验证文件类型
+            if (!file.type.match(/image\/(jpeg|png|gif|webp)/)) {
+                showToast('只支持 JPG、PNG、GIF、WebP 格式', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            // 显示处理中的提示
+            showToast('正在处理图片...', 'info', 2000);
+
+            // 异步压缩并处理图片
+            compressImage(file, 300, 300, 0.8)
+                .then(function(compressedLogo) {
+                    updateLogoPreview(compressedLogo);
+                    pageState.newLogo = compressedLogo;
+                    showToast('图片处理完成', 'success');
+                    saveDraft();
+                })
+                .catch(function(error) {
+                    console.error('图片处理错误:', error);
+                    showToast('图片处理失败，请重试', 'error');
+                    event.target.value = '';
+                });
+        }
+
+        /**
+         * 初始化拖拽上传
+         */
+        function initDragDropUpload() {
+            const dropZone = document.querySelector('.avatar-upload-container');
+            if (!dropZone) return;
+
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', function() {
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const fileInput = document.getElementById('logoInput');
+                    fileInput.files = files;
+                    handleLogoSelect({ target: fileInput });
+                }
+            });
+        }
+
+        function updateLogoPreview(logoUrl) {
+            const img = document.getElementById('logoImage');
+            const placeholder = document.getElementById('logoPlaceholder');
+            const removeBtn = document.getElementById('removeLogoBtn');
+
+            if (logoUrl) {
+                img.src = logoUrl;
+                showElementAs(img, 'block');
+                hideElement(placeholder);
+                showElementAs(removeBtn, 'inline-flex');
+            } else {
+                hideElement(img);
+                showElementAs(placeholder, 'flex');
+                hideElement(removeBtn);
+            }
+        }
+
+        function removeLogo() {
+            updateLogoPreview(null);
+            pageState.newLogo = '';
+            document.getElementById('logoInput').value = '';
+        }
+
+        // 表单提交
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            // 清除错误提示
+            clearFieldErrors();
+
+            // 验证表单
+            if (!validateForm()) {
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner-small"></span> 保存中...';
+
+            try {
+                if (pageState.mode === 'edit') {
+                    await saveEdit();
+                } else {
+                    await saveAdd();
+                }
+            } catch (error) {
+                console.error('保存错误:', error);
+                showToast(error.message || '保存失败', 'error');
+                // 重置按钮状态
+                const btn = document.getElementById('submitBtn');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>💾</span> 保存';
+                }
+            }
+        }
+
+        // 验证表单
+        function validateForm() {
+            let isValid = true;
+            clearFieldErrors();
+
+            // 店铺名称验证
+            const shopName = document.getElementById('shopName').value.trim();
+            if (!shopName) {
+                showFieldError('shopName', '请输入店铺名称');
+                isValid = false;
+            } else if (shopName.length < 2) {
+                showFieldError('shopName', '店铺名称至少2个字符');
+                isValid = false;
+            } else if (shopName.length > 100) {
+                showFieldError('shopName', '店铺名称不能超过100个字符');
+                isValid = false;
+            }
+
+            // 评分验证
+            const rating = document.getElementById('rating').value;
+            if (rating !== '' && (parseFloat(rating) < 0 || parseFloat(rating) > 5)) {
+                showFieldError('rating', '评分必须在 0.00 到 5.00 之间');
+                isValid = false;
+            }
+
+            // 联系人邮箱验证
+            const contactEmail = document.getElementById('contactEmail').value.trim();
+            if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+                showFieldError('contactEmail', '联系人邮箱格式不正确');
+                isValid = false;
+            }
+
+            // 联系人电话验证（支持手机、固话、400/800等号码）
+            const contactPhone = document.getElementById('contactPhone').value.trim();
+            if (contactPhone && !/^[\d\s\-+\(\)]{5,20}$/.test(contactPhone)) {
+                showFieldError('contactPhone', '请输入正确的电话号码');
+                isValid = false;
+            }
+
+            // 店铺电话验证
+            const phone = document.getElementById('phone').value.trim();
+            if (phone && !/^[\d\s\-+\(\)]{5,20}$/.test(phone)) {
+                showFieldError('phone', '请输入正确的电话号码');
+                isValid = false;
+            }
+
+            // 粉丝数量验证
+            const followersCount = document.getElementById('followersCount').value;
+            if (followersCount && (parseInt(followersCount) < 0 || parseInt(followersCount) > 99999999)) {
+                showFieldError('followersCount', '粉丝数量必须在 0 到 99999999 之间');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // 保存编辑
+        async function saveEdit() {
+            const shopId = pageState.shopId;
+            const shopData = getFormData();
+
+            // 构建更新数据（使用驼峰格式，与后端接口匹配）
+            const updateData = {
+                shopName: shopData.shopName,
+                description: shopData.description,
+                contactName: shopData.contactName,
+                contactPhone: shopData.contactPhone,
+                contactEmail: shopData.contactEmail,
+                phone: shopData.phone,
+                rating: shopData.rating,
+                followersCount: shopData.followersCount,
+                status: shopData.status,
+                notice: shopData.notice,
+                operatingHours: shopData.operatingHours,
+                addressData: {
+                    province: shopData.addressData.province || '',
+                    provinceCode: shopData.addressData.provinceCode || '',
+                    city: shopData.addressData.city || '',
+                    cityCode: shopData.addressData.cityCode || '',
+                    district: shopData.addressData.district || '',
+                    districtCode: shopData.addressData.districtCode || '',
+                    detail: shopData.addressData.detail || ''
+                }
+            };
+
+            await updateMerchantShopAPI(shopId, updateData);
+
+            // 如果有新Logo，更新Logo
+            if (pageState.newLogo) {
+                await updateMerchantShopLogoAPI(shopId, pageState.newLogo);
+            }
+
+            showToast('店铺信息更新成功', 'success');
+
+            // 跳转到详情页
+            setTimeout(() => {
+                window.location.href = `merchant-shop-view.html?id=${shopId}${pageState.accountId ? '&accountId=' + pageState.accountId : ''}`;
+            }, 1000);
+        }
+
+        // 保存新增
+        async function saveAdd() {
+            const shopData = getFormData();
+            shopData.accountId = pageState.accountId;
+
+            // 验证账户ID
+            if (!shopData.accountId) {
+                showToast('请先选择商户账户', 'error');
+                return false;
+            }
+
+            // 构建创建数据（使用驼峰格式，与后端接口匹配）
+            const createData = {
+                accountId: shopData.accountId,
+                shopName: shopData.shopName,
+                logo: pageState.newLogo,
+                description: shopData.description,
+                contactName: shopData.contactName,
+                contactPhone: shopData.contactPhone,
+                contactEmail: shopData.contactEmail,
+                status: shopData.status,
+                notice: shopData.notice,
+                operatingHours: shopData.operatingHours,
+                address: {
+                    province: shopData.addressData.province || '',
+                    provinceCode: shopData.addressData.provinceCode || '',
+                    city: shopData.addressData.city || '',
+                    cityCode: shopData.addressData.cityCode || '',
+                    district: shopData.addressData.district || '',
+                    districtCode: shopData.addressData.districtCode || '',
+                    detail: shopData.addressData.detail || ''
+                }
+            };
+
+            const result = await createMerchantShopAPI(createData);
+
+            if (result.success) {
+                showToast('店铺创建成功', 'success');
+
+                // 清除草稿
+                clearDraft();
+
+                // 跳转到详情页
+                setTimeout(() => {
+                    window.location.href = `merchant-shop-view.html?id=${result.data.id}`;
+                }, 1000);
+                return true;
+            } else {
+                throw new Error(result.message || '创建店铺失败');
+            }
+        }
+
+        // 获取表单数据
+        function getFormData() {
+            const addressData = getAddressData('shop');
+
+            return {
+                shopName: document.getElementById('shopName').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                contactName: document.getElementById('contactName').value.trim(),
+                contactPhone: document.getElementById('contactPhone').value.trim(),
+                contactEmail: document.getElementById('contactEmail').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                addressData: addressData,
+                rating: parseFloat(document.getElementById('rating').value) || 0,
+                followersCount: parseInt(document.getElementById('followersCount').value) || 0,
+                status: document.getElementById('shopStatus').value,
+                notice: document.getElementById('shopNotice').value.trim(),
+                operatingHours: getOperatingHoursData()
+            };
+        }
+
+        // 显示字段错误
+        function showFieldError(fieldId, message) {
+            const errorEl = document.getElementById(`${fieldId}-error`);
+            if (errorEl) {
+                errorEl.textContent = message;
+            }
+        }
+
+        // 清除字段错误
+        function clearFieldErrors() {
+            const errorEls = document.querySelectorAll('.field-error');
+            errorEls.forEach(el => el.textContent = '');
+        }
+
+        // ==================== 防抖函数 ====================
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction() {
+                const context = this;
+                const args = arguments;
+                const later = function() {
+                    timeout = null;
+                    func.apply(context, args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // ==================== 草稿管理功能 ====================
+
+        const DRAFT_KEY = 'merchant_shop_draft';
+
+        function saveDraft() {
+            const draftData = {
+                shopName: document.getElementById('shopName').value,
+                rating: document.getElementById('rating').value,
+                description: document.getElementById('description').value,
+                contactName: document.getElementById('contactName').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                phone: document.getElementById('phone').value,
+                addressDetail: document.getElementById('shopAddressDetail').value,
+                followersCount: document.getElementById('followersCount').value,
+                shopStatus: document.getElementById('shopStatus').value,
+                shopNotice: document.getElementById('shopNotice').value,
+                operatingHours: pageState.operatingHours,
+                accountId: pageState.accountId,
+                logo: pageState.newLogo,
+                address: getAddressData('shop'),
+                savedAt: new Date().toISOString()
+            };
+
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify(draftData));
+                showDraftIndicator(true);
+            } catch (e) {
+                console.warn('保存草稿失败:', e);
+            }
+        }
+
+        function loadDraft() {
+            const draftData = localStorage.getItem(DRAFT_KEY);
+            if (draftData) {
+                try {
+                    const data = JSON.parse(draftData);
+                    const savedAt = new Date(data.savedAt);
+                    const now = new Date();
+                    const hoursDiff = (now - savedAt) / (1000 * 60 * 60);
+
+                    // 只加载24小时内的草稿
+                    if (hoursDiff < 24) {
+                        restoreFormFromDraft(data);
+                        showToast('已恢复草稿', 'info', 3000);
+                    } else {
+                        clearDraft();
+                    }
+                } catch (e) {
+                    console.error('加载草稿失败:', e);
+                }
+            }
+        }
+
+        function restoreFormFromDraft(data) {
+            document.getElementById('shopName').value = data.shopName || '';
+            document.getElementById('rating').value = data.rating || 0;
+            document.getElementById('description').value = data.description || '';
+            document.getElementById('contactName').value = data.contactName || '';
+            document.getElementById('contactPhone').value = data.contactPhone || '';
+            document.getElementById('contactEmail').value = data.contactEmail || '';
+            document.getElementById('phone').value = data.phone || '';
+            document.getElementById('shopAddressDetail').value = data.addressDetail || '';
+            document.getElementById('followersCount').value = data.followersCount || 0;
+            document.getElementById('shopStatus').value = data.shopStatus || '0';
+            document.getElementById('shopNotice').value = data.shopNotice || '';
+
+            if (data.operatingHours && Array.isArray(data.operatingHours) && data.operatingHours.length > 0) {
+                pageState.operatingHours = data.operatingHours;
+            }
+            renderOperatingHours();
+
+            if (data.logo) {
+                updateLogoPreview(data.logo);
+                pageState.newLogo = data.logo;
+            }
+
+            if (data.address) {
+                setAddressSelector('shop', data.address);
+            }
+
+            if (data.accountId) {
+                pageState.accountId = data.accountId;
+                document.getElementById('accountId').value = data.accountId;
+            }
+        }
+
+        function clearDraft() {
+            localStorage.removeItem(DRAFT_KEY);
+            showDraftIndicator(false);
+        }
+
+        function showDraftIndicator(show) {
+            const formContainer = document.querySelector('.form-container');
+            let indicator = document.getElementById('draftIndicator');
+
+            if (!indicator && show && formContainer) {
+                indicator = document.createElement('div');
+                indicator.id = 'draftIndicator';
+                indicator.className = 'draft-indicator';
+                indicator.innerHTML = '<span class="draft-icon">📝</span> 草稿已自动保存';
+                formContainer.prepend(indicator);
+            }
+            if (indicator) {
+                (show ? showElementAs(indicator, 'flex') : hideElement(indicator));
+            }
+        }
+
+        // ==================== 营业时间管理功能 ====================
+
+        // 生成唯一ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        // 初始化营业时间容器
+        function initOperatingHoursContainer() {
+            // 容器已存在则不重复初始化
+            const container = document.getElementById('operatingHoursContainer');
+            if (!container || container.children.length > 0) return;
+        }
+
+        // 渲染营业时间列表
+        function renderOperatingHours() {
+            const container = document.getElementById('operatingHoursContainer');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            pageState.operatingHours.forEach(function(hour, index) {
+                const hourItem = document.createElement('div');
+                hourItem.className = 'operating-hour-item';
+                hourItem.dataset.id = hour.id;
+                hourItem.innerHTML =
+                    '<div class="operating-hour-row">' +
+                    '    <input type="text" class="operating-hour-label" placeholder="时段名称（可选，如：早餐）" ' +
+                    '        value="' + escapeHtml(hour.label || '') + '" ' +
+                    '        onchange="updateOperatingHour(\'' + hour.id + '\', \'label\', this.value)">' +
+                    '    <input type="time" class="operating-hour-start" ' +
+                    '        value="' + hour.start + '" ' +
+                    '        onchange="updateOperatingHour(\'' + hour.id + '\', \'start\', this.value)">' +
+                    '    <span class="operating-hour-separator">至</span>' +
+                    '    <input type="time" class="operating-hour-end" ' +
+                    '        value="' + hour.end + '" ' +
+                    '        onchange="updateOperatingHour(\'' + hour.id + '\', \'end\', this.value)">' +
+                    '    <button type="button" class="btn-remove-hour" onclick="removeOperatingHour(\'' + hour.id + '\')" ' +
+                    '        title="删除时段"' +
+                    '        ' + (pageState.operatingHours.length <= 1 ? 'disabled' : '') + '>' +
+                    '        <span>&times;</span>' +
+                    '    </button>' +
+                    '</div>';
+                container.appendChild(hourItem);
+            });
+        }
+
+        // 添加营业时段
+        function addOperatingHour() {
+            const newHour = {
+                id: generateId(),
+                start: '08:00',
+                end: '22:00',
+                label: ''
+            };
+            pageState.operatingHours.push(newHour);
+            renderOperatingHours();
+            saveDraft();
+        }
+
+        // 更新营业时段
+        function updateOperatingHour(id, field, value) {
+            const hour = pageState.operatingHours.find(function(h) { return h.id === id; });
+            if (hour) {
+                hour[field] = value;
+                saveDraft();
+            }
+        }
+
+        // 删除营业时段
+        function removeOperatingHour(id) {
+            if (pageState.operatingHours.length <= 1) {
+                showToast('至少保留一个营业时段', 'warning');
+                return;
+            }
+            pageState.operatingHours = pageState.operatingHours.filter(function(h) { return h.id !== id; });
+            renderOperatingHours();
+            saveDraft();
+        }
+
+        // 获取营业时间数据
+        function getOperatingHoursData() {
+            return pageState.operatingHours.filter(function(hour) {
+                return hour.start && hour.end;
+            }).map(function(hour) {
+                return {
+                    start: hour.start,
+                    end: hour.end,
+                    label: hour.label || ''
+                };
+            });
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== 修改历史记录 ====================
+
+        let historyStack = [];
+        let historyIndex = -1;
+
+        function saveHistoryState() {
+            const state = {
+                formData: {
+                    shopName: document.getElementById('shopName').value,
+                    description: document.getElementById('description').value,
+                    contactName: document.getElementById('contactName').value,
+                    contactPhone: document.getElementById('contactPhone').value,
+                    contactEmail: document.getElementById('contactEmail').value,
+                    phone: document.getElementById('phone').value,
+                    addressDetail: document.getElementById('shopAddressDetail').value
+                },
+                logo: pageState.newLogo,
+                address: getAddressData('shop'),
+                timestamp: Date.now()
+            };
+
+            // 移除当前位置之后的历史
+            historyStack = historyStack.slice(0, historyIndex + 1);
+
+            // 添加新历史
+            historyStack.push(state);
+            historyIndex = historyStack.length - 1;
+
+            // 限制历史记录数量（最多50条）
+            if (historyStack.length > 50) {
+                historyStack.shift();
+                historyIndex--;
+            }
+
+            updateHistoryUI();
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                restoreFromHistory(historyStack[historyIndex]);
+                updateHistoryUI();
+                showToast('已撤销', 'info');
+            }
+        }
+
+        function redo() {
+            if (historyIndex < historyStack.length - 1) {
+                historyIndex++;
+                restoreFromHistory(historyStack[historyIndex]);
+                updateHistoryUI();
+                showToast('已重做', 'info');
+            }
+        }
+
+        function restoreFromHistory(state) {
+            const formData = state.formData;
+            document.getElementById('shopName').value = formData.shopName || '';
+            document.getElementById('description').value = formData.description || '';
+            document.getElementById('contactName').value = formData.contactName || '';
+            document.getElementById('contactPhone').value = formData.contactPhone || '';
+            document.getElementById('contactEmail').value = formData.contactEmail || '';
+            document.getElementById('phone').value = formData.phone || '';
+            document.getElementById('shopAddressDetail').value = formData.addressDetail || '';
+
+            if (state.logo) {
+                updateLogoPreview(state.logo);
+                pageState.newLogo = state.logo;
+            }
+
+            if (state.address) {
+                setAddressSelector('shop', state.address);
+            }
+        }
+
+        function updateHistoryUI() {
+            const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
+            if (undoBtn) undoBtn.disabled = historyIndex <= 0;
+            if (redoBtn) redoBtn.disabled = historyIndex >= historyStack.length - 1;
+        }
+
+        function initHistoryTracking() {
+            document.getElementById('shopForm').addEventListener('change', debounce(function() {
+                saveHistoryState();
+            }, 500));
+        }
+
+        // ==================== 字段联动监听 ====================
+
+        function initFieldListeners() {
+            const fields = ['shopName', 'rating', 'description', 'contactName',
+                'contactPhone', 'contactEmail', 'phone', 'shopAddressDetail', 'followersCount',
+                'shopStatus', 'shopNotice'];
+
+            fields.forEach(function(fieldId) {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('input', debounce(saveDraft, 500));
+                    field.addEventListener('change', function() {
+                        saveDraft();
+                        saveHistoryState();
+                    });
+                }
+            });
+        }
+
+        function initAddressFieldLinkage() {
+            const province = document.getElementById('shopProvince');
+            const city = document.getElementById('shopCity');
+            const district = document.getElementById('shopDistrict');
+
+            if (province) {
+                province.addEventListener('change', function() {
+                    saveDraft();
+                    saveHistoryState();
+                });
+            }
+            if (city) {
+                city.addEventListener('change', function() {
+                    saveDraft();
+                    saveHistoryState();
+                });
+            }
+            if (district) {
+                district.addEventListener('change', function() {
+                    saveDraft();
+                    saveHistoryState();
+                });
+            }
+        }
+
+        // ==================== 页面初始化增强 ====================
+
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initPage();
+        });
+    </script>
+</body>
+</html>

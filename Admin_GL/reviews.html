@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价管理 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/reviews.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-merchants">
+                        <li><a href="merchant-account.html" class="submenu-item">账户信息</a></li>
+                        <li><a href="merchant-info.html" class="submenu-item">店铺信息</a></li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="sales.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">销量统计</span>
+                </a>
+                <a href="reviews.html" class="nav-item active">
+                    <span class="nav-icon">⭐</span>
+                    <span class="nav-text">评价管理</span>
+                </a>
+                <div class="nav-item-wrapper">
+                    <a href="categories.html" class="nav-item" id="nav-categories">
+                        <span class="nav-icon">📁</span>
+                        <span class="nav-text">分类管理</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>评价管理</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 评价统计 -->
+            <section class="review-stats-bar">
+                <div class="review-stat-item">
+                    <div class="review-stat-value" id="totalReviews">0</div>
+                    <div class="review-stat-label">评价总数</div>
+                </div>
+                <div class="review-stat-item warning">
+                    <div class="review-stat-value" id="avgRating">0.0</div>
+                    <div class="review-stat-label">平均评分</div>
+                </div>
+                <div class="review-stat-item success">
+                    <div class="review-stat-value" id="fiveStarCount">0</div>
+                    <div class="review-stat-label">五星好评</div>
+                </div>
+                <div class="review-stat-item info">
+                    <div class="review-stat-value" id="pendingReply">0</div>
+                    <div class="review-stat-label">待回复</div>
+                </div>
+            </section>
+
+            <!-- 筛选 -->
+            <section class="filter-bar">
+                <select id="productFilter" onchange="loadReviews()">
+                    <option value="">全部商品</option>
+                </select>
+                <select id="statusFilter" onchange="loadReviews()">
+                    <option value="">全部状态</option>
+                    <option value="1">显示</option>
+                    <option value="0">隐藏</select>
+                </option>
+                <input type="text" id="searchInput" placeholder="搜索评价内容..." onkeyup="handleSearch(event)">
+            </section>
+
+            <!-- 评价列表 -->
+            <section class="review-list" id="reviewList">
+                <div class="empty-data">
+                    <div class="empty-data-icon">⭐</div>
+                    <div>加载中...</div>
+                </div>
+            </section>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination">
+                <button id="prevBtn" onclick="changePage(-1)">上一页</button>
+                <span id="pageInfo">1 / 1</span>
+                <button id="nextBtn" onclick="changePage(1)">下一页</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- 回复弹窗 -->
+    <div id="replyModal" class="modal u-display-none">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>回复评价</h3>
+                <span class="modal-close" onclick="closeReplyModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <textarea id="replyContent" rows="4" placeholder="请输入回复内容..." class="u-textarea-base"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeReplyModal()">取消</button>
+                <button class="btn btn-primary" onclick="submitReply()">提交回复</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        function showElementAs(el, mode) {
+            if (!el) return;
+            el.classList.remove('u-display-none', 'is-hidden', 'is-block', 'is-flex', 'is-inline-flex', 'is-table');
+            if (mode === 'flex') {
+                el.classList.add('is-flex');
+            } else if (mode === 'inline-flex') {
+                el.classList.add('is-inline-flex');
+            } else if (mode === 'table') {
+                el.classList.add('is-table');
+            } else {
+                el.classList.add('is-block');
+            }
+        }
+
+        function hideElement(el) {
+            if (!el) return;
+            el.classList.remove('is-block', 'is-flex', 'is-inline-flex', 'is-table');
+            el.classList.add('is-hidden');
+        }
+
+
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalPages = 1;
+        let currentReviewId = null;
+
+        // 检查登录状态
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn');
+            if (!isLoggedIn) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // 加载评价列表
+        async function loadReviews(page = 1) {
+            const productId = document.getElementById('productFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            const keyword = document.getElementById('searchInput').value;
+
+            try {
+                const params = {
+                    page: page,
+                    limit: pageSize
+                };
+
+                if (productId) params.product_id = productId;
+                if (status !== '') params.status = status;
+
+                const result = await getReviewsListAPI(params);
+                const container = document.getElementById('reviewList');
+
+                if (!result.success || !result.data || result.data.reviews.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-data">
+                            <div class="empty-data-icon">⭐</div>
+                            <div>暂无评价数据</div>
+                        </div>`;
+                    updatePagination(0, page);
+                    return;
+                }
+
+                const reviews = result.data.reviews;
+                const pagination = result.data.pagination;
+                totalPages = pagination.totalPages;
+                currentPage = pagination.page;
+
+                let html = '';
+                reviews.forEach(review => {
+                    const stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+                    const username = review.username || '匿名用户';
+                    const initial = username.charAt(0);
+                    const date = review.created_at ? new Date(review.created_at).toLocaleDateString() : '';
+                    const statusClass = review.status === 1 ? 'show' : 'hide';
+                    const statusText = review.status === 1 ? '显示' : '隐藏';
+                    const images = review.images ? JSON.parse(review.images) : [];
+
+                    html += `<div class="review-card">
+                        <div class="review-header">
+                            <div class="review-product">
+                                <div class="product-thumb"></div>
+                                <div class="product-info">
+                                    <div class="product-name">${review.product_name || '商品 #' + review.product_id}</div>
+                                    <div class="product-meta">订单号: ${review.order_id || '-'} | ${date}</div>
+                                </div>
+                            </div>
+                            <div class="review-actions">
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                <button class="btn btn-sm ${review.status === 1 ? 'btn-secondary' : 'btn-primary'}" onclick="toggleStatus(${review.id}, ${review.status === 1 ? 0 : 1})">
+                                    ${review.status === 1 ? '隐藏' : '显示'}
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="openReplyModal(${review.id})">回复</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteReview(${review.id})">删除</button>
+                            </div>
+                        </div>
+                        <div class="review-content-box">
+                            <div class="review-user-row">
+                                <div class="review-avatar">${initial}</div>
+                                <span class="review-username">${username}</span>
+                                <span class="review-rating">${stars}</span>
+                            </div>
+                            <div class="review-text">${review.content || '用户未填写评价内容'}</div>
+                            ${images.length > 0 ? `<div class="review-images">` + images.map(img => `<img class="review-thumb" src="${img}" alt="评价图片">`).join('') + `</div>` : ''}
+                        </div>
+                        ${review.reply_content ? `
+                        <div class="review-reply-box">
+                            <div class="review-reply-label">商家回复：</div>
+                            <div class="review-reply-text">${review.reply_content}</div>
+                        </div>
+                        ` : ''}
+                    </div>`;
+                });
+
+                container.innerHTML = html;
+                updatePagination(pagination.total, page);
+
+                // 更新统计
+                loadReviewStats();
+
+            } catch (error) {
+                console.error('加载评价失败:', error);
+                document.getElementById('reviewList').innerHTML = `
+                    <div class="empty-data">
+                        <div class="empty-data-icon">❌</div>
+                        <div>加载失败</div>
+                    </div>`;
+            }
+        }
+
+        // 加载评价统计
+        async function loadReviewStats() {
+            try {
+                // 获取所有评价统计
+                const result = await getReviewsListAPI({ limit: 100 });
+                if (result.success && result.data) {
+                    const reviews = result.data.reviews;
+                    const total = reviews.length;
+                    let totalRating = 0;
+                    let fiveStar = 0;
+                    let pending = 0;
+
+                    reviews.forEach(r => {
+                        totalRating += r.rating || 0;
+                        if (r.rating === 5) fiveStar++;
+                        if (!r.reply_content) pending++;
+                    });
+
+                    const avg = total > 0 ? (totalRating / total).toFixed(1) : '0.0';
+
+                    document.getElementById('totalReviews').textContent = total;
+                    document.getElementById('avgRating').textContent = avg;
+                    document.getElementById('fiveStarCount').textContent = fiveStar;
+                    document.getElementById('pendingReply').textContent = pending;
+                }
+            } catch (error) {
+                console.error('加载统计失败:', error);
+            }
+        }
+
+        // 加载商品列表（用于筛选）
+        async function loadProductFilter() {
+            try {
+                const result = await getProductsListAPI({ limit: 100 });
+                if (result.success && result.data) {
+                    const select = document.getElementById('productFilter');
+                    let html = '<option value="">全部商品</option>';
+                    result.data.products.forEach(p => {
+                        html += `<option value="${p.id}">${p.name}</option>`;
+                    });
+                    select.innerHTML = html;
+                }
+            } catch (error) {
+                console.error('加载商品列表失败:', error);
+            }
+        }
+
+        // 更新分页
+        function updatePagination(total, page) {
+            document.getElementById('pageInfo').textContent = `${page} / ${Math.max(1, totalPages)}`;
+            document.getElementById('prevBtn').disabled = page <= 1;
+            document.getElementById('nextBtn').disabled = page >= totalPages;
+        }
+
+        // 切换页码
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage >= 1 && newPage <= totalPages) {
+                loadReviews(newPage);
+            }
+        }
+
+        // 搜索
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                loadReviews(1);
+            }
+        }
+
+        // 切换状态
+        async function toggleStatus(reviewId, newStatus) {
+            if (!confirm(newStatus === 1 ? '确定显示此评价？' : '确定隐藏此评价？')) {
+                return;
+            }
+
+            try {
+                const result = await updateReviewStatusAPI(reviewId, newStatus);
+                if (result.success) {
+                    alert('状态更新成功');
+                    loadReviews(currentPage);
+                } else {
+                    alert(result.message || '更新失败');
+                }
+            } catch (error) {
+                alert('更新失败');
+            }
+        }
+
+        // 删除评价
+        async function deleteReview(reviewId) {
+            if (!confirm('确定删除此评价？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const result = await deleteReviewAPI(reviewId);
+                if (result.success) {
+                    alert('删除成功');
+                    loadReviews(currentPage);
+                } else {
+                    alert(result.message || '删除失败');
+                }
+            } catch (error) {
+                alert('删除失败');
+            }
+        }
+
+        // 打开回复弹窗
+        function openReplyModal(reviewId) {
+            currentReviewId = reviewId;
+            document.getElementById('replyContent').value = '';
+            showElementAs(document.getElementById('replyModal'), 'flex');
+        }
+
+        // 关闭回复弹窗
+        function closeReplyModal() {
+            hideElement(document.getElementById('replyModal'));
+            currentReviewId = null;
+        }
+
+        // 提交回复
+        async function submitReply() {
+            const content = document.getElementById('replyContent').value.trim();
+            if (!content) {
+                alert('请输入回复内容');
+                return;
+            }
+
+            try {
+                const result = await replyReviewAPI(currentReviewId, content);
+                if (result.success) {
+                    alert('回复成功');
+                    closeReplyModal();
+                    loadReviews(currentPage);
+                } else {
+                    alert(result.message || '回复失败');
+                }
+            } catch (error) {
+                alert('回复失败');
+            }
+        }
+
+        // 退出登录
+        function handleAdminLogout() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'login.html';
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth()) return;
+
+            const adminUsername = localStorage.getItem('adminUsername');
+            if (adminUsername) {
+                document.getElementById('adminName').textContent = adminUsername;
+            }
+
+            loadProductFilter();
+            loadReviews();
+        });
+    </script>
+</body>
+</html>

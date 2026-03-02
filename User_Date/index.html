@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>淘淘购物 - 首页</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearchInput(event)" onfocus="showSearchPanel()" onblur="hideSearchPanel()">
+                    <button onclick="performSearch()">搜索</button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                    <!-- 搜索面板：热门搜索词和搜索历史 -->
+                    <div class="search-panel" id="searchPanel">
+                        <div class="search-panel-section">
+                            <div class="search-panel-title">热门搜索</div>
+                            <div class="hot-search-tags" id="hotSearchTags"></div>
+                        </div>
+                        <div class="search-panel-section" id="searchHistorySection" style="display: none;">
+                            <div class="search-panel-title">
+                                搜索历史
+                                <span class="clear-history" onclick="clearSearchHistory(event)">清除</span>
+                            </div>
+                            <div class="search-history-list" id="searchHistoryList"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <a href="#home" class="nav-item active" onclick="scrollToSection('home'); return false;">首页</a>
+                <a href="#categories" class="nav-item" onclick="scrollToSection('categories'); return false;">商品分类</a>
+                <a href="#recommendations" class="nav-item" onclick="scrollToSection('recommendations'); return false;">热门推荐</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Banner轮播 -->
+    <section id="home" class="banner-section">
+        <div class="container">
+            <div class="banner-container">
+                <!-- 左右箭头 -->
+                <button class="banner-arrow banner-arrow-left" onclick="prevSlide()" aria-label="上一张">&#10094;</button>
+                <button class="banner-arrow banner-arrow-right" onclick="nextSlide()" aria-label="下一张">&#10095;</button>
+
+                <div class="banner-slider" id="bannerSlider">
+                    <div class="banner-item active">
+                        <div class="banner-content">
+                            <h3 class="banner-title">春季大促销</h3>
+                            <p class="banner-subtitle">全场5折起，更多优惠等你来</p>
+                        </div>
+                    </div>
+                    <div class="banner-item">
+                        <div class="banner-content">
+                            <h3 class="banner-title">新品上市</h3>
+                            <p class="banner-subtitle">限时特价，抢先体验</p>
+                        </div>
+                    </div>
+                    <div class="banner-item">
+                        <div class="banner-content">
+                            <h3 class="banner-title">会员专享</h3>
+                            <p class="banner-subtitle">积分翻倍，尊享特权</p>
+                        </div>
+                    </div>
+                    <div class="banner-item">
+                        <div class="banner-content">
+                            <h3 class="banner-title">爆款推荐</h3>
+                            <p class="banner-subtitle">人气单品，值得拥有</p>
+                        </div>
+                    </div>
+                    <div class="banner-item">
+                        <div class="banner-content">
+                            <h3 class="banner-title">限时秒杀</h3>
+                            <p class="banner-subtitle">低价抢购，手慢无</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="banner-dots">
+                    <span class="dot active" onclick="currentSlide(1)" aria-label="第1张"></span>
+                    <span class="dot" onclick="currentSlide(2)" aria-label="第2张"></span>
+                    <span class="dot" onclick="currentSlide(3)" aria-label="第3张"></span>
+                    <span class="dot" onclick="currentSlide(4)" aria-label="第4张"></span>
+                    <span class="dot" onclick="currentSlide(5)" aria-label="第5张"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 商品分类 -->
+    <section id="categories" class="category-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">🏷️</span>
+                    商品分类
+                </h2>
+                <p class="section-subtitle">浏览各类商品，发现心仪好物</p>
+            </div>
+            <div class="category-grid">
+                <div class="category-item" onclick="goToCategory('electronics')">
+                    <div class="category-icon-wrapper">
+                        <div class="category-icon">📱</div>
+                    </div>
+                    <div class="category-name">电子产品</div>
+                    <div class="category-desc">手机、电脑、数码</div>
+                </div>
+                <div class="category-item" onclick="goToCategory('clothing')">
+                    <div class="category-icon-wrapper">
+                        <div class="category-icon">👕</div>
+                    </div>
+                    <div class="category-name">服装</div>
+                    <div class="category-desc">时尚潮流，品质之选</div>
+                </div>
+                <div class="category-item" onclick="goToCategory('food')">
+                    <div class="category-icon-wrapper">
+                        <div class="category-icon">🍔</div>
+                    </div>
+                    <div class="category-name">食品</div>
+                    <div class="category-desc">新鲜美味，健康生活</div>
+                </div>
+                <div class="category-item" onclick="goToCategory('books')">
+                    <div class="category-icon-wrapper">
+                        <div class="category-icon">📚</div>
+                    </div>
+                    <div class="category-name">图书</div>
+                    <div class="category-desc">知识海洋，阅读无限</div>
+                </div>
+                <div class="category-item" onclick="goToCategory('home')">
+                    <div class="category-icon-wrapper">
+                        <div class="category-icon">🏠</div>
+                    </div>
+                    <div class="category-name">家居</div>
+                    <div class="category-desc">温馨舒适，品质生活</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 推荐商品 -->
+    <section id="recommendations" class="products-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="title-icon">🔥</span>
+                    热门推荐
+                </h2>
+                <p class="section-subtitle">精选好物，值得拥有</p>
+            </div>
+            
+            <!-- 筛选和排序工具栏 -->
+            <div class="filter-toolbar">
+                <div class="filter-group">
+                    <label class="filter-label">分类：</label>
+                    <select id="categoryFilter" class="filter-select" onchange="applyHomeFilters()">
+                        <option value="">全部</option>
+                        <option value="electronics">电子产品</option>
+                        <option value="clothing">服装</option>
+                        <option value="food">食品</option>
+                        <option value="books">图书</option>
+                        <option value="home">家居</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">价格：</label>
+                    <select id="priceFilter" class="filter-select" onchange="applyHomeFilters()">
+                        <option value="">全部</option>
+                        <option value="0-100">0-100元</option>
+                        <option value="100-500">100-500元</option>
+                        <option value="500-1000">500-1000元</option>
+                        <option value="1000-5000">1000-5000元</option>
+                        <option value="5000-">5000元以上</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">排序：</label>
+                    <select id="sortFilter" class="filter-select" onchange="applyHomeFilters()">
+                        <option value="recommended">智能推荐</option>
+                        <option value="sales">销量最高</option>
+                        <option value="price-asc">价格从低到高</option>
+                        <option value="price-desc">价格从高到低</option>
+                        <option value="rating">评分最高</option>
+                        <option value="newest">最新上架</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- 加载骨架屏 -->
+            <div class="products-skeleton" id="productsSkeleton" style="display: none;">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+            
+            <div class="products-grid" id="recommendedProducts">
+                <!-- 商品列表将通过JS动态加载 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+
+

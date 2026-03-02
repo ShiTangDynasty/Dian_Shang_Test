@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布商品 - 商家后台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>淘淘商家后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="products.html" class="nav-item active">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="orders.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">订单管理</span>
+                </a>
+                <a href="aftersales.html" class="nav-item">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-text">售后管理</span>
+                </a>
+                <a href="marketing.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">营销与数据</span>
+                </a>
+                <a href="finance.html" class="nav-item">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">资金结算</span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">消息中心</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">店铺设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>发布商品</h1>
+                    <div class="page-breadcrumb">
+                        <span>商品管理</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-current">发布商品</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">商家：测试店铺</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <!-- 发布商品主体 -->
+            <section class="page-section">
+                <div class="page-section-header">
+                    <div class="page-header-content">
+                        <h2 class="page-title">发布商品</h2>
+                        <p class="page-subtitle">完善商品信息，有助于提升商品曝光和转化率</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-secondary btn-action" onclick="window.location.href='products.html'">
+                            <span class="btn-icon">←</span>
+                            <span>返回列表</span>
+                        </button>
+                        <button class="btn btn-secondary btn-action" onclick="saveProductDraft()">
+                            <span class="btn-icon">💾</span>
+                            <span>保存草稿</span>
+                        </button>
+                        <button class="btn btn-primary btn-action" onclick="submitProduct()">
+                            <span class="btn-icon">✓</span>
+                            <span>发布商品</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="product-form-layout">
+                    <div class="product-form-main">
+                        <form id="productForm">
+                            <input type="hidden" id="productId">
+
+                            <!-- 基础信息 -->
+                            <div class="form-section">
+                                <div class="form-section-header">
+                                    <h3 class="form-section-title">
+                                        <span class="section-icon">📝</span>
+                                        基础信息
+                                    </h3>
+                                    <p class="form-section-desc">填写商品的基本信息，包括标题、类目和图片</p>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        商品标题
+                                        <span class="required">*</span>
+                                        <span class="label-tip">建议控制在 20 字以内</span>
+                                    </label>
+                                    <input type="text" id="productName" required placeholder="请输入商品标题，建议控制在 20 字以内" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        商品类目
+                                        <span class="required">*</span>
+                                    </label>
+                                    <select id="productCategory" required class="form-select">
+                                        <option value="">请选择类目</option>
+                                        <option value="electronics">电子产品</option>
+                                        <option value="clothing">服装</option>
+                                        <option value="food">食品</option>
+                                        <option value="books">图书</option>
+                                        <option value="home">家居</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        商品图片
+                                        <span class="label-tip optional-tag">（可选）</span>
+                                    </label>
+                                    <div class="image-upload-area" id="imageUploadArea">
+                                        <input type="file" id="productImages" multiple accept="image/*" onchange="handleImageUpload(event)">
+                                        <div class="upload-placeholder">
+                                            <div class="upload-icon">📷</div>
+                                            <div class="upload-text">点击或拖拽上传商品主图</div>
+                                            <div class="upload-hint">支持 JPG、PNG 格式，最多 5 张（可选）</div>
+                                        </div>
+                                        <div class="uploaded-images" id="uploadedImages"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 价格与库存 -->
+                            <div class="form-section">
+                                <div class="form-section-header">
+                                    <h3 class="form-section-title">
+                                        <span class="section-icon">💰</span>
+                                        价格与库存
+                                    </h3>
+                                    <p class="form-section-desc">设置商品的价格信息和库存数量</p>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            商品原价
+                                            <span class="required">*</span>
+                                        </label>
+                                        <div class="input-with-unit">
+                                            <input type="number" id="productOriginalPrice" required min="0" step="0.01" placeholder="0.00" class="form-input">
+                                            <span class="input-unit">¥</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            商品售价
+                                            <span class="required">*</span>
+                                        </label>
+                                        <div class="input-with-unit">
+                                            <input type="number" id="productPrice" required min="0" step="0.01" placeholder="0.00" class="form-input">
+                                            <span class="input-unit">¥</span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            库存数量
+                                            <span class="required">*</span>
+                                        </label>
+                                        <div class="input-with-unit">
+                                            <input type="number" id="productStock" required min="0" placeholder="0" class="form-input">
+                                            <span class="input-unit">件</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        商品描述
+                                        <span class="label-tip">详细描述有助于提升转化率</span>
+                                    </label>
+                                    <textarea id="productDescription" rows="5" placeholder="建议从卖点、材质、规格、使用场景等方面详细描述商品信息" class="form-textarea"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- 商品规格 -->
+                            <div class="form-section">
+                                <div class="form-section-header">
+                                    <h3 class="form-section-title">
+                                        <span class="section-icon">📦</span>
+                                        商品规格（可选）
+                                    </h3>
+                                    <p class="form-section-desc">如需区分颜色、尺寸等，可以添加商品规格，方便用户选择</p>
+                                </div>
+                                <div id="specsContainer">
+                                    <!-- 规格选项将通过 JS 动态生成 -->
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-add-spec" onclick="addSpecGroup()">
+                                    <span class="btn-icon">+</span>
+                                    <span>添加规格</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <aside class="product-form-aside">
+                        <div class="aside-card aside-tips">
+                            <div class="aside-card-header">
+                                <span class="aside-icon">💡</span>
+                                <h3>发布小贴士</h3>
+                            </div>
+                            <ul class="tips-list">
+                                <li>
+                                    <span class="tip-icon">✓</span>
+                                    <span>清晰的商品标题更容易被用户搜索到</span>
+                                </li>
+                                <li>
+                                    <span class="tip-icon">✓</span>
+                                    <span>建议上传多张不同角度的商品图片</span>
+                                </li>
+                                <li>
+                                    <span class="tip-icon">✓</span>
+                                    <span>价格和库存请根据实际情况填写，避免缺货</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="aside-card aside-actions">
+                            <div class="aside-card-header">
+                                <span class="aside-icon">⚡</span>
+                                <h3>快捷操作</h3>
+                            </div>
+                            <p class="aside-desc">您正在发布一个新的商品，保存后可以在"商品管理"中进行查看和编辑。</p>
+                            <div class="aside-buttons">
+                                <button class="btn btn-primary btn-block btn-aside" onclick="submitProduct()">
+                                    <span class="btn-icon">✓</span>
+                                    <span>立即发布</span>
+                                </button>
+                                <button class="btn btn-secondary btn-block btn-aside" onclick="saveProductDraft()">
+                                    <span class="btn-icon">💾</span>
+                                    <span>保存为草稿</span>
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/sidebar-dropdown.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!checkMerchantLogin()) return;
+
+            // 更新商家名称
+            const merchant = getCurrentMerchant();
+            if (merchant) {
+                const merchantNameEls = document.querySelectorAll('.user-name');
+                merchantNameEls.forEach(el => {
+                    if (el && el.textContent.includes('商家：')) {
+                        el.textContent = `商家：${merchant.name || merchant.username}`;
+                    }
+                });
+            }
+
+            // 初始化发布表单
+            if (typeof initProductAddPage === 'function') {
+                initProductAddPage();
+            }
+        });
+    </script>
+</body>
+</html>
+
+

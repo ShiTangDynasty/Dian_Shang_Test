@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">添加商品 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/product-form.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-merchants">
+                        <li><a href="merchant-account.html" class="submenu-item">账户信息</a></li>
+                        <li><a href="merchant-info.html" class="submenu-item">店铺信息</a></li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item active">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="sales.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">销量统计</span>
+                </a>
+                <a href="reviews.html" class="nav-item">
+                    <span class="nav-icon">⭐</span>
+                    <span class="nav-text">评价管理</span>
+                </a>
+                <div class="nav-item-wrapper">
+                    <a href="categories.html" class="nav-item has-submenu" id="nav-categories">
+                        <span class="nav-icon">📁</span>
+                        <span class="nav-text">分类管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-categories">
+                        <li><a href="categories.html" class="submenu-item">分类列表</a></li>
+                        <li><a href="category-form.html" class="submenu-item">添加分类</a></li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="headerTitle">添加商品</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <section class="content-section">
+                <div class="form-container">
+                    <div class="form-card">
+                        <div class="form-card-header-row">
+                            <h2 id="formTitle">添加新商品</h2>
+                            <div class="header-actions">
+                                <a href="products.html" class="btn btn-ghost" title="返回商品列表">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                                        <polyline points="12 19 5 12 12 5"></polyline>
+                                    </svg>
+                                    <span>返回列表</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <form id="productForm" onsubmit="return handleSubmit(event);">
+                            <input type="hidden" id="productId">
+
+                            <!-- 基本信息 -->
+                            <h3 class="form-section-title">基本信息</h3>
+                            <div class="form-group">
+                                <label for="productName">商品名称 <span class="required">*</span></label>
+                                <input type="text" id="productName" name="name" required placeholder="请输入商品名称" maxlength="100">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="productMerchantId">所属商户 <span class="required">*</span></label>
+                                    <select id="productMerchantId" name="merchantId" required>
+                                        <option value="">请选择商户</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>商品分类 <span class="required">*</span></label>
+                                    <div class="category-group">
+                                        <select id="categoryLevel1" required>
+                                            <option value="">请选择一级分类</option>
+                                        </select>
+                                        <select id="categoryLevel2" name="categoryId" required disabled>
+                                            <option value="">请选择二级分类</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="productBrand">品牌</label>
+                                    <input type="text" id="productBrand" name="brand" placeholder="请输入品牌名称">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productSubtitle">商品副标题</label>
+                                <input type="text" id="productSubtitle" name="subtitle" placeholder="请输入商品副标题" maxlength="200">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productDescription">商品描述</label>
+                                <textarea id="productDescription" name="description" rows="4" placeholder="请输入商品描述"></textarea>
+                            </div>
+
+                            <!-- 价格库存 -->
+                            <h3 class="form-section-title">价格与库存</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="productPrice">销售价 <span class="required">*</span></label>
+                                    <input type="number" id="productPrice" name="price" required min="0" step="0.01" placeholder="0.00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="productOriginalPrice">原价</label>
+                                    <input type="number" id="productOriginalPrice" name="originalPrice" min="0" step="0.01" placeholder="0.00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="productStock">库存 <span class="required">*</span></label>
+                                    <input type="number" id="productStock" name="stock" required min="0" placeholder="0">
+                                </div>
+                            </div>
+
+                            <!-- 商品属性 -->
+                            <h3 class="form-section-title">商品属性</h3>
+                            <div class="form-row four-cols">
+                                <div class="form-group">
+                                    <label for="productOrigin">产地/发货地</label>
+                                    <input type="text" id="productOrigin" name="origin" placeholder="如：浙江、广东">
+                                </div>
+                                <div class="form-group">
+                                    <label for="productBarcode">商品条码</label>
+                                    <input type="text" id="productBarcode" name="barcode" placeholder="请输入条码">
+                                </div>
+                                <div class="form-group">
+                                    <label for="productWeight">重量(kg)</label>
+                                    <input type="number" id="productWeight" name="weight" min="0" step="0.001" placeholder="0.00">
+                                </div>
+                                <div class="form-group">
+                                    <label for="productVolume">体积(m³)</label>
+                                    <input type="number" id="productVolume" name="volume" min="0" step="0.0001" placeholder="0.0000">
+                                </div>
+                            </div>
+
+                            <div class="form-row two-cols">
+                                <div class="form-group">
+                                    <label for="productExpressTemplate">快递模板</label>
+                                    <select id="productExpressTemplate" name="expressTemplate">
+                                        <option value="">请选择快递模板</option>
+                                        <option value="邮政快递">邮政快递</option>
+                                        <option value="顺丰速运">顺丰速运</option>
+                                        <option value="圆通速递">圆通速递</option>
+                                        <option value="中通快递">中通快递</option>
+                                        <option value="韵达速递">韵达速递</option>
+                                        <option value="申通快递">申通快递</option>
+                                        <option value="京东快递">京东快递</option>
+                                        <option value="极兔速递">极兔速递</option>
+                                        <option value="德邦快递">德邦快递</option>
+                                        <option value="EMS">EMS</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>是否包邮</label>
+                                    <div class="checkbox-group">
+                                        <label class="switch">
+                                            <input type="checkbox" id="productFreeShipping" name="ifFreeShipping">
+                                            <span class="switch-slider"></span>
+                                        </label>
+                                        <span>开启包邮</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SKU管理 -->
+                            <h3 class="form-section-title">SKU规格管理</h3>
+                            <div class="sku-panel">
+                                <div class="sku-panel-header">
+                                    <span class="sku-panel-title">商品SKU列表</span>
+                                    <div>
+                                        <button type="button" class="btn btn-info btn-sm" onclick="showSkuLibraryModal()">📚 从SKU库选择</button>
+                                        <button type="button" class="btn btn-success btn-sm" onclick="showAddSkuModal()">+ 添加SKU</button>
+                                    </div>
+                                </div>
+                                <div class="sku-list" id="skuList">
+                                    <p class="u-muted-center-pad20">暂无SKU规格，请点击"添加SKU"按钮创建</p>
+                                </div>
+                            </div>
+
+                            <!-- 商品图片 -->
+                            <h3 class="form-section-title">商品图片</h3>
+                            <div class="form-group">
+                                <label>商品主图（封面图片）</label>
+                                <div class="image-upload-section">
+                                    <div class="image-url-input-row">
+                                        <input type="text" id="productImage" name="images" placeholder="点击上传按钮添加图片" onchange="updateImagePreview()">
+                                        <input type="file" id="mainImageFile" accept="image/*" multiple class="u-display-none" onchange="handleMainImageUpload(this)">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btnUploadMainImage">📁 上传图片</button>
+                                    </div>
+                                    <div class="image-preview-list" id="mainImagePreview"></div>
+                                    <span class="form-hint">点击上传按钮选择本地图片；第一张将作为封面图，支持1-5张</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>商品详情图片</label>
+                                <div class="image-upload-section">
+                                    <div class="image-url-input-row">
+                                        <input type="text" id="productDetailImages" name="detailImages" placeholder="请输入图片URL或点击上传按钮选择本地图片" onchange="updateDetailImagePreview()">
+                                        <input type="file" id="detailImageFile" accept="image/*" multiple class="u-display-none" onchange="handleDetailImageUpload(this)">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btnUploadDetailImage">📁 上传图片</button>
+                                    </div>
+                                    <div class="image-preview-list" id="detailImagePreview"></div>
+                                    <span class="form-hint">点击上传按钮选择本地图片，支持1-10张</span>
+                                </div>
+                            </div>
+
+                            <!-- 销量统计 -->
+                            <h3 class="form-section-title">销量统计</h3>
+                            <div class="sales-stats-container" id="salesStatsContainer">
+                                <div class="sales-stat-card">
+                                    <div class="stat-value" id="totalSales">-</div>
+                                    <div class="stat-label">总销量</div>
+                                </div>
+                                <div class="sales-stat-card">
+                                    <div class="stat-value" id="monthSales">-</div>
+                                    <div class="stat-label">本月销量</div>
+                                </div>
+                                <div class="sales-stat-card">
+                                    <div class="stat-value" id="todaySales">-</div>
+                                    <div class="stat-label">今日销量</div>
+                                </div>
+                            </div>
+                            <div class="sales-chart-container">
+                                <div class="chart-title">近12个月销量趋势</div>
+                                <div class="sales-chart" id="salesChart"></div>
+                            </div>
+
+                            <!-- 评价管理 -->
+                            <h3 class="form-section-title">商品评价</h3>
+                            <div class="review-stats-container" id="reviewStatsContainer">
+                                <div class="review-stat-card">
+                                    <div class="stat-value" id="avgRating">-</div>
+                                    <div class="stat-label">平均评分</div>
+                                </div>
+                                <div class="review-stat-card">
+                                    <div class="stat-value" id="totalReviews">-</div>
+                                    <div class="stat-label">评价总数</div>
+                                </div>
+                                <div class="review-stat-card">
+                                    <div class="stat-value" id="fiveStarPercent">-</div>
+                                    <div class="stat-label">五星好评率</div>
+                                </div>
+                            </div>
+                            <div class="rating-bars" id="ratingBars"></div>
+                            <div class="review-list" id="reviewList">
+                                <div class="review-empty">暂无评价数据</div>
+                            </div>
+                            <div class="review-actions">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="loadReviews(1)">刷新评价</button>
+                            </div>
+
+                            <!-- 图片预览弹窗 -->
+                            <div id="imagePreviewModal" class="modal u-display-none">
+                                <div class="modal-content image-preview-modal">
+                                    <span class="modal-close" onclick="closeImagePreview()">&times;</span>
+                                    <img id="previewImage" src="" alt="图片预览">
+                                </div>
+                            </div>
+
+                            <!-- 状态 -->
+                            <h3 class="form-section-title">商品状态</h3>
+                            <div class="form-group">
+                                <label for="productStatus">状态</label>
+                                <select id="productStatus" name="status">
+                                    <option value="在售">在售</option>
+                                    <option value="下架">下架</option>
+                                    <option value="售罄">售罄</option>
+                                </select>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <div class="form-actions">
+                                <a href="products.html" class="btn btn-secondary">取消</a>
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <span id="submitText">保存商品</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SKU编辑弹窗 -->
+    <div id="skuModal" class="modal u-display-none">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="skuModalTitle">添加SKU</h3>
+                <span class="modal-close" onclick="closeSkuModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="skuForm">
+                    <input type="hidden" id="skuId">
+                    <input type="hidden" id="skuProductId">
+                    <div class="form-group">
+                        <label>SKU名称</label>
+                        <input type="text" id="skuName" placeholder="如：红色 L码">
+                    </div>
+                    <div class="form-group">
+                        <label>规格属性（JSON格式）</label>
+                        <textarea id="skuSpecs" rows="3" placeholder='{"颜色":"红色","尺寸":"L"}'></textarea>
+                        <span class="form-hint">请输入JSON格式的规格属性</span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SKU价格 <span class="required">*</span></label>
+                            <input type="number" id="skuPrice" required min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>SKU原价</label>
+                            <input type="number" id="skuOriginalPrice" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>SKU库存 <span class="required">*</span></label>
+                            <input type="number" id="skuStock" required min="0" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>SKU条码</label>
+                            <input type="text" id="skuBarcode" placeholder="条码">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>SKU图片URL</label>
+                        <input type="text" id="skuImage" placeholder="图片URL">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSkuModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveSku()">保存SKU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKU库选择弹窗 -->
+    <div id="skuLibraryModal" class="modal u-display-none">
+        <div class="modal-content modal-content-lg">
+            <div class="modal-header">
+                <h3>从SKU库选择</h3>
+                <span class="modal-close" onclick="closeSkuLibraryModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="sku-library-search">
+                    <input type="text" id="skuLibrarySearch" placeholder="搜索SKU名称、商品名称或条码..." onkeyup="handleSkuLibrarySearch(event)">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadSkuLibrary()">搜索</button>
+                </div>
+                <div class="sku-library-list" id="skuLibraryList">
+                    <p class="u-muted-center-pad20">加载中...</p>
+                </div>
+                <div class="sku-library-pagination" id="skuLibraryPagination"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSkuLibraryModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmSelectSku()">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+    (function() {
+        'use strict';
+
+        var productState = {
+            isEditMode: false,
+            editingProduct: null,
+            skus: []
+        };
+
+        var elements = {};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            cacheElements();
+            updateAdminName();
+            handleUrlParams();
+            initBarcodeScanner();
+
+            // 绑定上传按钮事件
+            var btnUploadMain = document.getElementById('btnUploadMainImage');
+            if (btnUploadMain) {
+                btnUploadMain.addEventListener('click', function() {
+                    document.getElementById('mainImageFile').click();
+                });
+            }
+
+            var btnUploadDetail = document.getElementById('btnUploadDetailImage');
+            if (btnUploadDetail) {
+                btnUploadDetail.addEventListener('click', function() {
+                    document.getElementById('detailImageFile').click();
+                });
+            }
+        });
+
+        // ==================== 条码扫码枪支持 ====================
+        function initBarcodeScanner() {
+            var barcodeBuffer = '';
+            var lastKeyTime = 0;
+            var isScannerInput = false;
+            var scannerTimeout = null;
+            // 扫码枪输入间隔通常<30ms，手动输入通常>50ms
+            var SCANNER_THRESHOLD = 30;
+            // 扫码完成后等待时间，超过则认为是手动输入
+            var SCANNER_COMPLETE_TIME = 100;
+
+            document.addEventListener('keydown', function(e) {
+                // 只处理可打印字符
+                if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                    var now = Date.now();
+                    var timeDiff = now - lastKeyTime;
+
+                    if (timeDiff < SCANNER_THRESHOLD && timeDiff > 0) {
+                        // 快速连续输入，判定为扫码枪
+                        isScannerInput = true;
+                    } else if (timeDiff > SCANNER_COMPLETE_TIME) {
+                        // 输入间隔太长，重置
+                        barcodeBuffer = '';
+                        isScannerInput = false;
+                    }
+
+                    lastKeyTime = now;
+                    barcodeBuffer += e.key;
+
+                    // 清除之前的超时，重置超时计时器
+                    if (scannerTimeout) {
+                        clearTimeout(scannerTimeout);
+                    }
+                    scannerTimeout = setTimeout(function() {
+                        // 超过等待时间没有收到回车，重置状态
+                        barcodeBuffer = '';
+                        isScannerInput = false;
+                    }, SCANNER_COMPLETE_TIME);
+                }
+
+                // 扫码枪特征：快速连续输入 + 回车结束
+                if (e.key === 'Enter') {
+                    if (barcodeBuffer.length >= 4 && isScannerInput) {
+                        // 检测到扫码枪输入完成
+                        e.preventDefault();
+                        // 判断当前聚焦的是哪个条码输入框
+                        var targetId = e.target.id;
+                        var barcodeInput = null;
+
+                        if (targetId === 'skuBarcode') {
+                            // 填充到SKU条码字段
+                            barcodeInput = document.getElementById('skuBarcode');
+                        } else {
+                            // 填充到商品条码字段
+                            barcodeInput = document.getElementById('productBarcode');
+                        }
+
+                        if (barcodeInput) {
+                            barcodeInput.value = barcodeBuffer;
+                            // 触发输入事件以更新UI
+                            barcodeInput.dispatchEvent(new Event('input', { bubbles: true }));
+                            showToast('条码扫描成功: ' + barcodeBuffer, 'success');
+                        }
+                    }
+                    // 重置扫码状态
+                    barcodeBuffer = '';
+                    isScannerInput = false;
+                }
+            });
+
+            // 商品条码输入框提示
+            var productBarcodeInput = document.getElementById('productBarcode');
+            if (productBarcodeInput) {
+                productBarcodeInput.placeholder = '请输入条码（支持扫码枪扫描）';
+                productBarcodeInput.addEventListener('dblclick', function() {
+                    this.select();
+                });
+            }
+
+            // SKU条码输入框提示
+            var skuBarcodeInput = document.getElementById('skuBarcode');
+            if (skuBarcodeInput) {
+                skuBarcodeInput.placeholder = '请输入条码（支持扫码枪扫描）';
+                skuBarcodeInput.addEventListener('dblclick', function() {
+                    this.select();
+                });
+            }
+        }
+
+        function cacheElements() {
+            elements = {
+                pageTitle: document.getElementById('pageTitle'),
+                headerTitle: document.getElementById('headerTitle'),
+                formTitle: document.getElementById('formTitle'),
+                adminName: document.getElementById('adminName'),
+                productId: document.getElementById('productId'),
+                productName: document.getElementById('productName'),
+                productMerchantId: document.getElementById('productMerchantId'),
+                categoryLevel1: document.getElementById('categoryLevel1'),
+                categoryLevel2: document.getElementById('categoryLevel2'),
+                productPrice: document.getElementById('productPrice'),
+                productOriginalPrice: document.getElementById('productOriginalPrice'),
+                productStock: document.getElementById('productStock'),
+                productSubtitle: document.getElementById('productSubtitle'),
+                productDescription: document.getElementById('productDescription'),
+                productImage: document.getElementById('productImage'),
+                productBrand: document.getElementById('productBrand'),
+                productOrigin: document.getElementById('productOrigin'),
+                productBarcode: document.getElementById('productBarcode'),
+                productWeight: document.getElementById('productWeight'),
+                productVolume: document.getElementById('productVolume'),
+                productExpressTemplate: document.getElementById('productExpressTemplate'),
+                productFreeShipping: document.getElementById('productFreeShipping'),
+                productDetailImages: document.getElementById('productDetailImages'),
+                productStatus: document.getElementById('productStatus'),
+                submitBtn: document.getElementById('submitText')
+            };
+        }
+
+        function updateAdminName() {
+            var admin = getCurrentAdmin();
+            if (admin && elements.adminName) {
+                elements.adminName.textContent = admin.name || admin.username;
+            }
+        }
+
+        async function handleUrlParams() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var productId = urlParams.get('id');
+
+            await Promise.all([
+                loadMerchantOptions(),
+                loadCategoryOptions()
+            ]);
+
+            if (productId) {
+                await initEditMode(productId);
+            } else {
+                initAddMode();
+            }
+        }
+
+        async function loadMerchantOptions() {
+            try {
+                var result = await getMerchantAccountsListAPI({ limit: 100 });
+                if (result.success && result.data) {
+                    var merchants = result.data.accounts || [];
+                    merchants.forEach(function(m) {
+                        var option = document.createElement('option');
+                        option.value = m.id;
+                        option.textContent = m.username;
+                        elements.productMerchantId.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('加载商户列表失败:', error);
+                showToast('加载商户列表失败', 'error');
+            }
+        }
+
+        async function loadCategoryOptions() {
+            try {
+                var response = await adminApiRequest('/categories/admin/list', {
+                    method: 'GET'
+                });
+
+                if (response.success) {
+                    var categories = response.data || [];
+
+                    // 存储分类数据供后续使用
+                    productState.categories = categories;
+
+                    // 填充一级分类选项
+                    categories.forEach(function(cat) {
+                        var option = document.createElement('option');
+                        option.value = cat.id;
+                        option.textContent = cat.name;
+                        // 将子分类数据存储在option的dataset中
+                        option.dataset.children = JSON.stringify(cat.children || []);
+                        elements.categoryLevel1.appendChild(option);
+                    });
+
+                    // 一级分类选择变化时，更新二级分类
+                    elements.categoryLevel1.addEventListener('change', function() {
+                        var selectedOption = this.options[this.selectedIndex];
+                        var children = [];
+                        try {
+                            children = selectedOption.dataset.children ? JSON.parse(selectedOption.dataset.children) : [];
+                        } catch (e) {
+                            children = [];
+                        }
+
+                        // 清空并禁用二级分类
+                        elements.categoryLevel2.innerHTML = '<option value="">请选择二级分类</option>';
+                        elements.categoryLevel2.disabled = true;
+
+                        if (children.length > 0) {
+                            // 填充二级分类选项
+                            children.forEach(function(child) {
+                                var option = document.createElement('option');
+                                option.value = child.id;
+                                option.textContent = child.name;
+                                elements.categoryLevel2.appendChild(option);
+                            });
+                            // 启用二级分类
+                            elements.categoryLevel2.disabled = false;
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载分类选项失败:', error);
+                showToast('加载分类选项失败', 'error');
+            }
+        }
+
+        function initAddMode() {
+            productState.isEditMode = false;
+            updateTitles('添加商品', '添加新商品', '保存商品');
+            renderSkuList();
+        }
+
+        async function initEditMode(productId) {
+            productState.isEditMode = true;
+
+            try {
+                var result = await getProductDetailAPI(productId);
+
+                if (result.success && result.data) {
+                    var product = result.data;
+                    productState.editingProduct = product;
+
+                    elements.productId.value = product.id;
+                    elements.productName.value = product.name || '';
+                    elements.productMerchantId.value = product.merchant_id || '';
+
+                    // 设置商品分类（两级联动）
+                    var categoryId = product.category_id || '';
+                    if (categoryId && productState.categories) {
+                        // 查找当前分类属于哪个一级分类
+                        for (var i = 0; i < productState.categories.length; i++) {
+                            var cat = productState.categories[i];
+                            if (cat.children) {
+                                for (var j = 0; j < cat.children.length; j++) {
+                                    if (cat.children[j].id == categoryId) {
+                                        // 设置一级分类
+                                        elements.categoryLevel1.value = cat.id;
+                                        // 触发一级分类选择事件来加载二级分类
+                                        elements.categoryLevel1.dispatchEvent(new Event('change'));
+                                        // 设置二级分类
+                                        setTimeout(function() {
+                                            elements.categoryLevel2.value = categoryId;
+                                        }, 100);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    elements.productPrice.value = product.price || '';
+                    elements.productOriginalPrice.value = product.original_price || '';
+                    elements.productStock.value = product.stock || '';
+                    elements.productSubtitle.value = product.subtitle || '';
+                    elements.productDescription.value = product.description || '';
+                    elements.productBrand.value = product.brand || '';
+                    elements.productOrigin.value = product.origin || '';
+                    elements.productBarcode.value = product.barcode || '';
+                    elements.productWeight.value = product.weight || '';
+                    elements.productVolume.value = product.volume || '';
+                    elements.productExpressTemplate.value = product.express_template || '';
+                    elements.productFreeShipping.checked = product.if_free_shipping === 1;
+                    elements.productStatus.value = product.status || '在售';
+
+                    // 处理图片
+                    var imagesStr = '';
+                    if (product.images) {
+                        try {
+                            var images = typeof product.images === 'string' ? JSON.parse(product.images) : product.images;
+                            imagesStr = Array.isArray(images) ? images.join(', ') : images;
+                        } catch (e) {
+                            imagesStr = product.images;
+                        }
+                    }
+                    elements.productImage.value = imagesStr;
+
+                    var detailImagesStr = '';
+                    if (product.detail_images) {
+                        try {
+                            var detailImages = typeof product.detail_images === 'string' ? JSON.parse(product.detail_images) : product.detail_images;
+                            detailImagesStr = Array.isArray(detailImages) ? detailImages.join(', ') : detailImages;
+                        } catch (e) {
+                            detailImagesStr = product.detail_images;
+                        }
+                    }
+                    elements.productDetailImages.value = detailImagesStr;
+
+                    // 处理SKU
+                    productState.skus = product.skus || [];
+                    renderSkuList();
+                    updateImagePreview();
+                    updateDetailImagePreview();
+
+                    updateTitles('编辑商品', '编辑商品：' + product.name, '更新商品');
+
+                    // 加载销量和评价数据
+                    loadSalesData(product.id);
+                    loadReviews(product.id);
+                } else {
+                    showToast(result.message || '获取商品信息失败', 'error');
+                    setTimeout(function() { window.location.href = 'products.html'; }, 2000);
+                }
+            } catch (error) {
+                console.error('获取商品信息失败:', error);
+                showToast('获取商品信息失败', 'error');
+                setTimeout(function() { window.location.href = 'products.html'; }, 2000);
+            }
+        }
+
+        // ==================== 销量统计 ====================
+        async function loadSalesData(productId) {
+            try {
+                var result = await getProductSalesAPI(productId, 12);
+
+                if (result.success && result.data) {
+                    var data = result.data;
+
+                    // 更新统计卡片 - 适配后端返回的数据结构
+                    document.getElementById('totalSales').textContent = data.total_sales || 0;
+                    // 后端返回 this_month.sales，而不是 month_sales
+                    document.getElementById('monthSales').textContent = (data.this_month?.sales) || 0;
+                    // 后端返回 today.sales，而不是 today_sales
+                    document.getElementById('todaySales').textContent = (data.today?.sales) || 0;
+
+                    // 渲染趋势图
+                    renderSalesChart(data.monthly || []);
+                }
+            } catch (error) {
+                console.error('加载销量数据失败:', error);
+            }
+        }
+
+        function renderSalesChart(monthlyData) {
+            var chart = document.getElementById('salesChart');
+            if (!monthlyData || monthlyData.length === 0) {
+                chart.innerHTML = '<div class="review-empty">暂无销量数据</div>';
+                return;
+            }
+
+            var maxSales = Math.max(...monthlyData.map(function(m) { return m.sales || 0; }), 1);
+            var html = '';
+
+            monthlyData.forEach(function(item, index) {
+                var height = (item.sales / maxSales) * 100;
+                var isCurrentMonth = index === monthlyData.length - 1;
+                html += '<div class="chart-bar' + (isCurrentMonth ? ' highlight' : '') + '" ' +
+                    'data-height="' + height + '"' +
+                    'data-month="' + item.month.substring(5) + '" ' +
+                    'title="' + item.month + ': ' + item.sales + '件"></div>';
+            });
+
+            chart.innerHTML = html;
+            applyDataDrivenBarStyles(chart);
+        }
+
+        // ==================== 评价管理 ====================
+        async function loadReviews(productId) {
+            try {
+                var result = await getProductReviewsAPI(productId, { page: 1, limit: 10 });
+
+                if (result.success && result.data) {
+                    var data = result.data;
+
+                    // 更新统计卡片
+                    document.getElementById('avgRating').textContent = data.stats.avg_rating || '0.0';
+                    document.getElementById('totalReviews').textContent = data.stats.total_count || 0;
+
+                    // 计算五星好评率
+                    var fivePercent = 0;
+                    if (data.stats.total_count > 0) {
+                        fivePercent = Math.round((data.stats.rating_distribution[5] / data.stats.total_count) * 100);
+                    }
+                    document.getElementById('fiveStarPercent').textContent = fivePercent + '%';
+
+                    // 渲染评分分布
+                    renderRatingBars(data.stats.rating_distribution, data.stats.total_count);
+
+                    // 渲染评价列表
+                    renderReviewList(data.reviews || []);
+                }
+            } catch (error) {
+                console.error('加载评价数据失败:', error);
+            }
+        }
+
+        function renderRatingBars(distribution, total) {
+            var container = document.getElementById('ratingBars');
+            if (!distribution || total === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            var html = '';
+            for (var i = 5; i >= 1; i--) {
+                var count = distribution[i] || 0;
+                var percent = total > 0 ? Math.round((count / total) * 100) : 0;
+                var stars = '★'.repeat(i) + '☆'.repeat(5 - i);
+
+                html += '<div class="rating-bar-item">' +
+                    '<span class="rating-star-label">' + stars + '</span>' +
+                    '<div class="rating-bar">' +
+                    '<div class="rating-bar-fill" data-width="' + percent + '"></div>' +
+                    '</div>' +
+                    '<span class="rating-count">' + count + '</span>' +
+                    '</div>';
+            }
+
+            container.innerHTML = html;
+            applyDataDrivenBarStyles(container);
+        }
+
+        function applyDataDrivenBarStyles(root) {
+            if (!root) return;
+
+            root.querySelectorAll('.chart-bar[data-height]').forEach(function(bar) {
+                var val = parseFloat(bar.getAttribute('data-height') || '0');
+                var safeVal = isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+                bar.style.height = safeVal + '%';
+            });
+
+            root.querySelectorAll('.rating-bar-fill[data-width]').forEach(function(fill) {
+                var val = parseFloat(fill.getAttribute('data-width') || '0');
+                var safeVal = isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+                fill.style.width = safeVal + '%';
+            });
+        }
+
+        function renderReviewList(reviews) {
+            var container = document.getElementById('reviewList');
+
+            if (!reviews || reviews.length === 0) {
+                container.innerHTML = '<div class="review-empty">暂无评价数据</div>';
+                return;
+            }
+
+            var html = '';
+            var _loop_1 = function(i) {
+                var review = reviews[i];
+                var stars = '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating);
+                var username = review.username || '匿名用户';
+                var initial = username.charAt(0);
+                var date = review.created_at ? new Date(review.created_at).toLocaleDateString() : '';
+
+                html += '<div class="review-item">' +
+                    '<div class="review-header">' +
+                    '<div class="review-user">' +
+                    '<div class="review-avatar">' + initial + '</div>' +
+                    '<span class="review-username">' + username + '</span>' +
+                    '</div>' +
+                    '<div class="review-rating">' + stars + '</div>' +
+                    '</div>';
+
+                if (review.content) {
+                    html += '<div class="review-content">' + review.content + '</div>';
+                }
+
+                // 评价图片
+                if (review.images && review.images.length > 0) {
+                    html += '<div class="review-images">';
+                    review.images.forEach(function(img) {
+                        html += '<img class="review-image" src="' + img + '" alt="评价图片" onclick="showImagePreview(\'' + img + '\')">';
+                    });
+                    html += '</div>';
+                }
+
+                // 商家回复
+                if (review.reply_content) {
+                    html += '<div class="review-reply">' +
+                        '<span class="review-reply-label">商家回复：</span>' + review.reply_content +
+                        '</div>';
+                }
+
+                html += '<div class="review-date">' + date + '</div>' +
+                    '</div>';
+            };
+
+            for (var i = 0; i < reviews.length; i++) {
+                _loop_1(i);
+            }
+
+            container.innerHTML = html;
+        }
+
+        function updateTitles(header, form, submit) {
+            if (elements.pageTitle) elements.pageTitle.textContent = header + ' - 管理员后台';
+            if (elements.headerTitle) elements.headerTitle.textContent = header;
+            if (elements.formTitle) elements.formTitle.textContent = form;
+            if (elements.submitBtn) elements.submitBtn.textContent = submit;
+        }
+
+        // ==================== 图片预览 ====================
+        // 验证base64数据完整性
+        function validateBase64Data(dataUrl) {
+            if (!dataUrl || typeof dataUrl !== 'string') {
+                return { valid: false, error: '数据为空' };
+            }
+            // 检查是否是有效的data URL格式
+            if (!dataUrl.startsWith('data:image/')) {
+                return { valid: false, error: '格式无效' };
+            }
+            // 检查是否有base64数据部分
+            var parts = dataUrl.split(',');
+            if (parts.length < 2 || parts[1].length < 10) {
+                return { valid: false, error: '数据被截断' };
+            }
+            // 检查数据是否被截断（以常见图片结尾标记检查）
+            var base64Data = parts[1];
+            if (base64Data.length < 100) {
+                return { valid: false, error: '数据不完整，太短' };
+            }
+            return { valid: true, dataUrl: dataUrl };
+        }
+
+        function updateImagePreview() {
+            var container = document.getElementById('mainImagePreview');
+            var value = elements.productImage.value.trim();
+            var images = value ? value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+
+            // 默认只显示1个槽位
+            var html = '';
+
+            if (images.length > 0) {
+                // 显示第一张图片
+                var url = images[0];
+                var isDataUrl = url && url.startsWith('data:');
+                var isValid = true;
+                var errorMsg = '';
+
+                if (isDataUrl) {
+                    var validation = validateBase64Data(url);
+                    if (!validation.valid) {
+                        isValid = false;
+                        errorMsg = validation.error;
+                    }
+                }
+
+                var imgSrc = url;
+                var errorClass = isValid ? '' : ' image-error';
+                var errorTip = isValid ? '' : '<div class="image-error-tip" title="' + errorMsg + '">⚠️ 数据损坏</div>';
+
+                // Base64图片直接使用，不要编码
+                html += '<div class="image-preview-item' + errorClass + '" data-url="' + (isDataUrl ? '' : encodeURIComponent(url)) + '" data-is-data="' + isDataUrl + '" onclick="showImagePreviewFromData(this)">' +
+                    '<img src="' + imgSrc + '" alt="图片1" onerror="this.parentElement.classList.add(\'image-error\');this.parentElement.innerHTML+=\'<div class=&quot;image-error-tip&quot;>⚠️ 加载失败</div>\';">' +
+                    '<button type="button" class="remove-btn" onclick="event.stopPropagation();removeMainImage(0)">×</button>' +
+                    '<span class="image-index">1</span>' +
+                    errorTip +
+                '</div>';
+            }
+
+            // 只添加1个空槽位
+            if (images.length < 1) {
+                html += '<div class="image-preview-item empty-slot" onclick="document.getElementById(\'mainImageFile\').click()">+</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        function updateDetailImagePreview() {
+            var container = document.getElementById('detailImagePreview');
+            var value = elements.productDetailImages.value.trim();
+            var images = value ? value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+
+            // 默认只显示1个槽位
+            var html = '';
+
+            if (images.length > 0) {
+                // 显示第一张图片
+                var url = images[0];
+                var isDataUrl = url && url.startsWith('data:');
+                var isValid = true;
+                var errorMsg = '';
+
+                if (isDataUrl) {
+                    var validation = validateBase64Data(url);
+                    if (!validation.valid) {
+                        isValid = false;
+                        errorMsg = validation.error;
+                    }
+                }
+
+                var imgSrc = url;
+                var errorClass = isValid ? '' : ' image-error';
+                var errorTip = isValid ? '' : '<div class="image-error-tip" title="' + errorMsg + '">⚠️ 数据损坏</div>';
+
+                // 为每个图片添加点击预览事件
+                html += '<div class="image-preview-item' + errorClass + '" data-full-url="' + encodeURIComponent(url) + '" data-is-data="' + isDataUrl + '" onclick="previewDetailImage(this)">' +
+                    '<img src="' + imgSrc + '" alt="详情图1">' +
+                    '<button type="button" class="remove-btn" onclick="event.stopPropagation();removeDetailImage(0)">×</button>' +
+                    '<span class="image-index">1</span>' +
+                    errorTip +
+                '</div>';
+            }
+
+            // 只添加1个空槽位
+            if (images.length < 1) {
+                html += '<div class="image-preview-item empty-slot" onclick="document.getElementById(\'detailImageFile\').click()">+</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 详情图片点击预览
+        window.previewDetailImage = function(element) {
+            var fullUrl = decodeURIComponent(element.getAttribute('data-full-url') || '');
+
+            if (fullUrl) {
+                showImagePreview(fullUrl);
+            }
+        };
+
+        window.removeMainImage = function(index) {
+            var value = elements.productImage.value.trim();
+            var images = value ? value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+            images.splice(index, 1);
+            elements.productImage.value = images.join(', ');
+            updateImagePreview();
+        };
+
+        window.removeDetailImage = function(index) {
+            var value = elements.productDetailImages.value.trim();
+            var images = value ? value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+            images.splice(index, 1);
+            elements.productDetailImages.value = images.join(', ');
+            updateDetailImagePreview();
+        };
+
+        // ==================== 图片预览弹窗 ====================
+        window.showImagePreview = function(url) {
+            document.getElementById('previewImage').src = url;
+            showElementAs(document.getElementById('imagePreviewModal'), 'flex');
+        };
+
+        window.showImagePreviewFromData = function(element) {
+            var isDataUrl = element.getAttribute('data-is-data') === 'true';
+            var encodedUrl = element.getAttribute('data-url');
+
+            var url;
+            if (isDataUrl) {
+                // Base64图片直接使用img标签的src
+                url = element.querySelector('img').src;
+            } else if (encodedUrl) {
+                url = decodeURIComponent(encodedUrl);
+            }
+
+            if (url) {
+                showImagePreview(url);
+            }
+        };
+
+        window.closeImagePreview = function() {
+            hideElement(document.getElementById('imagePreviewModal'));
+        };
+
+        // 点击弹窗背景关闭
+        document.addEventListener('click', function(e) {
+            if (e.target.id === 'imagePreviewModal') {
+                closeImagePreview();
+            }
+        });
+
+        // ==================== 图片上传处理 ====================
+        window.handleMainImageUpload = function(input) {
+            handleImageUpload(input, 'productImage', updateImagePreview, 'product');
+        };
+
+        window.handleDetailImageUpload = function(input) {
+            handleImageUpload(input, 'productDetailImages', updateDetailImagePreview, 'product');
+        };
+
+        // 使用服务器上传的图片处理函数（长期方案）
+        window.handleImageUpload = async function(input, targetInputId, updateCallback, uploadType) {
+            var files = input.files;
+            if (!files || files.length === 0) return;
+
+            var targetInput = document.getElementById(targetInputId);
+            var currentUrls = targetInput.value.trim() ? targetInput.value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+
+            // 显示上传提示
+            showToast('正在上传图片...', 'info');
+
+            // 验证文件
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                // 验证文件类型
+                if (!file.type.startsWith('image/')) {
+                    showToast('请选择图片文件: ' + file.name, 'warning');
+                    return;
+                }
+                // 验证文件大小 (最大5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('图片过大，请选择5MB以内的图片: ' + file.name, 'warning');
+                    return;
+                }
+            }
+
+            try {
+                // 上传到服务器
+                var result = await uploadImagesAPI(files, uploadType || 'product');
+
+                if (result.success && result.data && result.data.urls) {
+                    // 上传成功，添加返回的URLs
+                    var newUrls = result.data.urls;
+                    currentUrls = currentUrls.concat(newUrls);
+                    targetInput.value = currentUrls.join(', ');
+                    updateCallback();
+                    showToast('图片上传成功', 'success');
+                } else {
+                    // 上传失败，回退到本地压缩处理（兼容方案）
+                    console.warn('服务器上传失败，使用本地处理:', result.message);
+                    await handleImageUploadLocal(input, targetInputId, updateCallback);
+                }
+            } catch (error) {
+                console.error('上传出错:', error);
+                // 降级到本地处理
+                await handleImageUploadLocal(input, targetInputId, updateCallback);
+            }
+
+            // 清空文件输入
+            input.value = '';
+        };
+
+        // 本地压缩处理（降级方案）
+        window.handleImageUploadLocal = async function(input, targetInputId, updateCallback) {
+            var files = input.files;
+            if (!files || files.length === 0) return;
+
+            var targetInput = document.getElementById(targetInputId);
+            var currentUrls = targetInput.value.trim() ? targetInput.value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; }) : [];
+
+            // 图片压缩处理函数
+            var compressImage = function(file, maxWidth, maxHeight, quality, callback) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = new Image();
+                    img.onload = function() {
+                        var canvas = document.createElement('canvas');
+                        var width = img.width;
+                        var height = img.height;
+
+                        // 计算缩放比例
+                        if (width > maxWidth) {
+                            height = height * maxWidth / width;
+                            width = maxWidth;
+                        }
+                        if (height > maxHeight) {
+                            width = width * maxHeight / height;
+                            height = maxHeight;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        var ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // 转换为Base64，使用JPEG格式和质量0.7
+                        var compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        callback(compressedDataUrl);
+                    };
+                    img.onerror = function() {
+                        // 图片加载失败，使用原始数据
+                        callback(e.target.result);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            };
+
+            // 验证base64数据完整性
+            var validateBase64Data = function(dataUrl) {
+                if (!dataUrl || typeof dataUrl !== 'string') {
+                    return { valid: false, error: '数据为空' };
+                }
+                // 检查是否是有效的data URL格式
+                if (!dataUrl.startsWith('data:image/')) {
+                    return { valid: false, error: '格式无效' };
+                }
+                // 检查是否有base64数据部分
+                var parts = dataUrl.split(',');
+                if (parts.length < 2 || parts[1].length < 10) {
+                    return { valid: false, error: '数据被截断' };
+                }
+                // 检查数据是否被截断（以常见图片结尾标记检查）
+                var base64Data = parts[1];
+                if (base64Data.length < 100) {
+                    return { valid: false, error: '数据不完整，太短' };
+                }
+                return { valid: true, dataUrl: dataUrl };
+            };
+
+            var processFiles = function(index) {
+                if (index >= files.length) {
+                    // 所有文件处理完成
+                    targetInput.value = currentUrls.join(', ');
+                    updateCallback();
+                    // 清空文件输入，以便可以再次选择相同文件
+                    input.value = '';
+                    showToast('图片上传成功', 'success');
+                    return;
+                }
+
+                var file = files[index];
+                // 验证文件类型
+                if (!file.type.startsWith('image/')) {
+                    showToast('请选择图片文件: ' + file.name, 'warning');
+                    processFiles(index + 1);
+                    return;
+                }
+                // 验证文件大小 (最大2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('图片过大，请选择2MB以内的图片: ' + file.name, 'warning');
+                    processFiles(index + 1);
+                    return;
+                }
+
+                // 使用压缩功能处理图片（最大800x800，质量0.7）
+                compressImage(file, 800, 800, 0.7, function(compressedDataUrl) {
+                    // 验证压缩后的数据完整性
+                    var validation = validateBase64Data(compressedDataUrl);
+                    if (!validation.valid) {
+                        showToast('图片数据处理失败: ' + validation.error + ' - ' + file.name, 'error');
+                        processFiles(index + 1);
+                        return;
+                    }
+
+                    // 检查数据长度，警告如果过长
+                    if (compressedDataUrl.length > 500000) {
+                        console.warn('图片数据较长: ' + compressedDataUrl.length + ' 字符');
+                    }
+
+                    currentUrls.push(compressedDataUrl);
+                    processFiles(index + 1);
+                });
+            };
+
+            processFiles(0);
+        };
+
+        // 拖拽上传支持
+        window.initDragUpload = function() {
+            ['mainImagePreview', 'detailImagePreview'].forEach(function(previewId) {
+                var container = document.getElementById(previewId);
+                if (!container) return;
+
+                container.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    container.classList.add('dragover');
+                });
+
+                container.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    container.classList.remove('dragover');
+                });
+
+                container.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    container.classList.remove('dragover');
+
+                    var files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        var inputId = previewId === 'mainImagePreview' ? 'mainImageFile' : 'detailImageFile';
+                        var input = document.getElementById(inputId);
+                        input.files = files;
+
+                        var updateCallback = previewId === 'mainImagePreview' ? updateImagePreview : updateDetailImagePreview;
+                        var targetInputId = previewId === 'mainImagePreview' ? 'productImage' : 'productDetailImages';
+
+                        handleImageUpload(input, targetInputId, updateCallback, 'product');
+                    }
+                });
+            });
+        };
+
+        // 页面加载后初始化拖拽上传
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initDragUpload, 500);
+        });
+
+
+        // ==================== SKU管理 ====================
+        function renderSkuList() {
+            var container = document.getElementById('skuList');
+            if (productState.skus.length === 0) {
+                container.innerHTML = '<p class="u-muted-center-pad20">暂无SKU规格，请点击"添加SKU"按钮创建</p>';
+                return;
+            }
+
+            container.innerHTML = productState.skus.map(function(sku, index) {
+                var specsHtml = '';
+                if (sku.sku_specs && typeof sku.sku_specs === 'object') {
+                    specsHtml = '<div class="sku-specs-tags">' +
+                        Object.entries(sku.sku_specs).map(function(entry) {
+                            return '<span class="sku-spec-tag">' + entry[0] + ': ' + entry[1] + '</span>';
+                        }).join('') +
+                    '</div>';
+                }
+
+                return '<div class="sku-item">' +
+                    '<div class="sku-item-header">' +
+                        '<span class="sku-item-title">' + (sku.sku_name || 'SKU ' + (index + 1)) + '</span>' +
+                        '<div class="sku-item-actions">' +
+                            '<button type="button" class="btn btn-info btn-sm" onclick="editSku(' + index + ')">编辑</button>' +
+                            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteSku(' + index + ')">删除</button>' +
+                        '</div>' +
+                    '</div>' +
+                    specsHtml +
+                    '<div class="sku-item-row">' +
+                        '<div><small>价格</small><br><strong>¥' + (parseFloat(sku.price) || 0).toFixed(2) + '</strong></div>' +
+                        '<div><small>原价</small><br><strong>¥' + (parseFloat(sku.original_price) || 0).toFixed(2) + '</strong></div>' +
+                        '<div><small>库存</small><br><strong>' + (sku.stock || 0) + '</strong></div>' +
+                        '<div><small>状态</small><br><strong>' + (sku.status || '在售') + '</strong></div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        window.showAddSkuModal = function() {
+            document.getElementById('skuModalTitle').textContent = '添加SKU';
+            document.getElementById('skuId').value = '';
+            document.getElementById('skuName').value = '';
+            document.getElementById('skuSpecs').value = '';
+            document.getElementById('skuPrice').value = elements.productPrice.value || '';
+            document.getElementById('skuOriginalPrice').value = elements.productOriginalPrice.value || '';
+            document.getElementById('skuStock').value = elements.productStock.value || '';
+            document.getElementById('skuBarcode').value = '';
+            document.getElementById('skuImage').value = '';
+            showElementAs(document.getElementById('skuModal'), 'flex');
+        };
+
+        window.editSku = function(index) {
+            var sku = productState.skus[index];
+            document.getElementById('skuModalTitle').textContent = '编辑SKU';
+            document.getElementById('skuId').value = sku.id || '';
+            document.getElementById('skuName').value = sku.sku_name || '';
+            document.getElementById('skuSpecs').value = sku.sku_specs ? JSON.stringify(sku.sku_specs, null, 2) : '';
+            document.getElementById('skuPrice').value = sku.price || '';
+            document.getElementById('skuOriginalPrice').value = sku.original_price || '';
+            document.getElementById('skuStock').value = sku.stock || '';
+            document.getElementById('skuBarcode').value = sku.barcode || '';
+            document.getElementById('skuImage').value = sku.sku_image || '';
+            showElementAs(document.getElementById('skuModal'), 'flex');
+        };
+
+        window.closeSkuModal = function() {
+            hideElement(document.getElementById('skuModal'));
+        };
+
+        window.saveSku = function() {
+            var skuId = document.getElementById('skuId').value;
+            var skuName = document.getElementById('skuName').value.trim();
+            var skuSpecsStr = document.getElementById('skuSpecs').value.trim();
+            var skuPrice = document.getElementById('skuPrice').value;
+            var skuOriginalPrice = document.getElementById('skuOriginalPrice').value;
+            var skuStock = document.getElementById('skuStock').value;
+            var skuBarcode = document.getElementById('skuBarcode').value.trim();
+            var skuImage = document.getElementById('skuImage').value.trim();
+
+            if (!skuPrice) {
+                showToast('请输入SKU价格', 'warning');
+                return;
+            }
+            if (!skuStock) {
+                showToast('请输入SKU库存', 'warning');
+                return;
+            }
+
+            var skuSpecs = {};
+            if (skuSpecsStr) {
+                try {
+                    skuSpecs = JSON.parse(skuSpecsStr);
+                } catch (e) {
+                    showToast('规格属性JSON格式不正确', 'error');
+                    return;
+                }
+            }
+
+            var skuData = {
+                sku_name: skuName,
+                sku_specs: skuSpecs,
+                price: parseFloat(skuPrice),
+                original_price: skuOriginalPrice ? parseFloat(skuOriginalPrice) : null,
+                stock: parseInt(skuStock),
+                barcode: skuBarcode || null,
+                sku_image: skuImage || null,
+                status: '在售'
+            };
+
+            if (skuId) {
+                // 编辑现有SKU
+                var index = productState.skus.findIndex(function(s) { return s.id == skuId; });
+                if (index >= 0) {
+                    skuData.id = skuId;
+                    productState.skus[index] = skuData;
+                }
+            } else {
+                // 新增SKU
+                skuData.id = Date.now(); // 临时ID
+                productState.skus.push(skuData);
+            }
+
+            renderSkuList();
+            closeSkuModal();
+            showToast(skuId ? 'SKU更新成功' : 'SKU添加成功', 'success');
+        };
+
+        window.deleteSku = function(index) {
+            if (!confirm('确定要删除这个SKU吗？')) {
+                return;
+            }
+            productState.skus.splice(index, 1);
+            renderSkuList();
+            showToast('SKU删除成功', 'success');
+        };
+
+        // ==================== SKU库选择 ====================
+        var skuLibraryState = {
+            list: [],
+            selectedIds: [],
+            currentPage: 1,
+            totalPages: 1
+        };
+
+        window.showSkuLibraryModal = function() {
+            skuLibraryState.selectedIds = [];
+            skuLibraryState.currentPage = 1;
+            document.getElementById('skuLibrarySearch').value = '';
+            showElementAs(document.getElementById('skuLibraryModal'), 'flex');
+            loadSkuLibrary();
+        };
+
+        window.closeSkuLibraryModal = function() {
+            hideElement(document.getElementById('skuLibraryModal'));
+        };
+
+        window.handleSkuLibrarySearch = function(event) {
+            if (event.key === 'Enter') {
+                loadSkuLibrary();
+            }
+        };
+
+        window.loadSkuLibrary = function(page) {
+            var keyword = document.getElementById('skuLibrarySearch').value.trim();
+            var container = document.getElementById('skuLibraryList');
+            page = page || 1;
+
+            container.innerHTML = '<p class="u-muted-center-pad20">加载中...</p>';
+
+            getSkuLibraryAPI({ keyword: keyword, page: page, limit: 10 }).then(function(result) {
+                if (result.success) {
+                    skuLibraryState.list = result.data.list || [];
+                    skuLibraryState.totalPages = Math.ceil(result.data.total / result.data.limit);
+                    skuLibraryState.currentPage = page;
+                    renderSkuLibraryList();
+                } else {
+                    container.innerHTML = '<p class="u-error-center-pad20">加载失败: ' + (result.message || '') + '</p>';
+                }
+            }).catch(function(error) {
+                console.error('加载SKU库失败:', error);
+                container.innerHTML = '<p class="u-error-center-pad20">加载失败，请检查网络</p>';
+            });
+        };
+
+        function renderSkuLibraryList() {
+            var container = document.getElementById('skuLibraryList');
+
+            if (skuLibraryState.list.length === 0) {
+                container.innerHTML = '<p class="u-muted-center-pad20">暂无SKU数据</p>';
+                return;
+            }
+
+            container.innerHTML = skuLibraryState.list.map(function(sku) {
+                var isSelected = skuLibraryState.selectedIds.indexOf(sku.id) !== -1;
+                var specsHtml = '';
+                if (sku.sku_specs && typeof sku.sku_specs === 'object') {
+                    specsHtml = Object.entries(sku.sku_specs).map(function(entry) {
+                        return entry[0] + ': ' + entry[1];
+                    }).join(', ');
+                }
+
+                return '<div class="sku-library-item' + (isSelected ? ' selected' : '') + '" data-id="' + sku.id + '" onclick="toggleSkuSelection(' + sku.id + ')">' +
+                    '<input type="checkbox"' + (isSelected ? ' checked' : '') + ' onclick="event.stopPropagation();toggleSkuSelection(' + sku.id + ')">' +
+                    '<div class="sku-library-info">' +
+                        '<div class="sku-name">' + (sku.sku_name || '未命名SKU') + '</div>' +
+                        '<div class="product-name">来源商品: ' + (sku.product_name || '未知') + '</div>' +
+                        '<div class="sku-specs">' + specsHtml + '</div>' +
+                    '</div>' +
+                    '<div class="sku-library-price">' +
+                        '<div class="price">¥' + (parseFloat(sku.price) || 0).toFixed(2) + '</div>' +
+                        '<div class="stock">库存: ' + (sku.stock || 0) + '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            renderSkuLibraryPagination();
+        }
+
+        window.toggleSkuSelection = function(skuId) {
+            var index = skuLibraryState.selectedIds.indexOf(skuId);
+            if (index === -1) {
+                skuLibraryState.selectedIds.push(skuId);
+            } else {
+                skuLibraryState.selectedIds.splice(index, 1);
+            }
+            renderSkuLibraryList();
+        };
+
+        function renderSkuLibraryPagination() {
+            var container = document.getElementById('skuLibraryPagination');
+            var html = '';
+
+            html += '<button ' + (skuLibraryState.currentPage <= 1 ? 'disabled' : '') + ' onclick="loadSkuLibrary(' + (skuLibraryState.currentPage - 1) + ')">上一页</button>';
+
+            for (var i = 1; i <= skuLibraryState.totalPages; i++) {
+                if (i === 1 || i === skuLibraryState.totalPages || (i >= skuLibraryState.currentPage - 1 && i <= skuLibraryState.currentPage + 1)) {
+                    html += '<button class="' + (i === skuLibraryState.currentPage ? 'active' : '') + '" onclick="loadSkuLibrary(' + i + ')">' + i + '</button>';
+                } else if (i === skuLibraryState.currentPage - 2 || i === skuLibraryState.currentPage + 2) {
+                    html += '<span>...</span>';
+                }
+            }
+
+            html += '<button ' + (skuLibraryState.currentPage >= skuLibraryState.totalPages ? 'disabled' : '') + ' onclick="loadSkuLibrary(' + (skuLibraryState.currentPage + 1) + ')">下一页</button>';
+
+            container.innerHTML = html;
+        };
+
+        window.confirmSelectSku = function() {
+            var selectedSkus = skuLibraryState.list.filter(function(sku) {
+                return skuLibraryState.selectedIds.indexOf(sku.id) !== -1;
+            });
+
+            if (selectedSkus.length === 0) {
+                showToast('请至少选择一个SKU', 'warning');
+                return;
+            }
+
+            selectedSkus.forEach(function(sku) {
+                var newSku = {
+                    id: Date.now() + Math.random(),
+                    sku_name: sku.sku_name,
+                    sku_specs: sku.sku_specs,
+                    price: sku.price,
+                    original_price: sku.original_price,
+                    stock: sku.stock,
+                    barcode: sku.barcode,
+                    sku_image: sku.sku_image,
+                    status: '在售'
+                };
+                productState.skus.push(newSku);
+            });
+
+            renderSkuList();
+            closeSkuLibraryModal();
+            showToast('已添加 ' + selectedSkus.length + ' 个SKU到列表', 'success');
+        };
+
+        // ==================== 表单提交 ====================
+        function handleSubmit(event) {
+            event.preventDefault();
+
+            var name = elements.productName.value.trim();
+            var merchant_id = elements.productMerchantId.value;
+            var category_id = elements.categoryLevel2.value;
+            var price = elements.productPrice.value;
+            var original_price = elements.productOriginalPrice.value;
+            var stock = elements.productStock.value;
+
+            if (!name) { showToast('请输入商品名称', 'warning'); return false; }
+            if (!merchant_id) { showToast('请选择所属商户', 'warning'); return false; }
+            if (!category_id) { showToast('请选择商品分类', 'warning'); return false; }
+            if (!price || isNaN(parseFloat(price))) { showToast('请输入有效商品价格', 'warning'); return false; }
+            if (stock === '' || isNaN(parseInt(stock))) { showToast('请输入库存数量', 'warning'); return false; }
+
+            var images = elements.productImage.value.trim()
+                ? elements.productImage.value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; })
+                : [];
+
+            var detailImages = elements.productDetailImages.value.trim()
+                ? elements.productDetailImages.value.split(',').map(function(s) { return s.trim(); }).filter(function(s) { return s; })
+                : [];
+
+            var productData = {
+                name: name,
+                merchant_id: parseInt(merchant_id),
+                category_id: category_id,
+                price: parseFloat(price),
+                original_price: original_price ? parseFloat(original_price) : null,
+                stock: parseInt(stock),
+                subtitle: elements.productSubtitle.value.trim() || null,
+                description: elements.productDescription.value.trim() || null,
+                images: images,
+                brand: elements.productBrand.value.trim() || null,
+                origin: elements.productOrigin.value.trim() || null,
+                barcode: elements.productBarcode.value.trim() || null,
+                weight: elements.productWeight.value ? parseFloat(elements.productWeight.value) : null,
+                volume: elements.productVolume.value ? parseFloat(elements.productVolume.value) : null,
+                express_template: elements.productExpressTemplate.value || null,
+                if_free_shipping: elements.productFreeShipping.checked ? 1 : 0,
+                detail_images: detailImages,
+                status: elements.productStatus.value,
+                skus: productState.skus.filter(function(s) { return s.price && s.stock !== undefined; })
+            };
+
+            var productId = elements.productId.value;
+
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerHTML = '<span class="loading-spinner"></span> 保存中...';
+
+            var apiPromise = productId
+                ? updateProductAPI(parseInt(productId), productData)
+                : createProductAPI(productData);
+
+            apiPromise.then(function(result) {
+                if (result.success) {
+                    showToast(productId ? '商品更新成功' : '商品添加成功', 'success');
+                    setTimeout(function() { window.location.href = 'products.html'; }, 1500);
+                } else {
+                    showToast(result.message || '保存失败', 'error');
+                    document.getElementById('submitBtn').disabled = false;
+                    document.getElementById('submitBtn').innerHTML = productId ? '更新商品' : '保存商品';
+                }
+            }).catch(function(error) {
+                console.error('保存商品失败:', error);
+                showToast('保存失败：' + error.message, 'error');
+                document.getElementById('submitBtn').disabled = false;
+                document.getElementById('submitBtn').innerHTML = productId ? '更新商品' : '保存商品';
+            });
+
+            return false;
+        }
+
+        window.handleSubmit = handleSubmit;
+        window.handleAdminLogout = handleAdminLogout;
+    })();
+    </script>
+</body>
+</html>

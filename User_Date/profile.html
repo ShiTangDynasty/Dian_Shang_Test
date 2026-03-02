@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人信息 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 个人信息页面内容 -->
+    <section class="profile-section">
+        <div class="container">
+            <div class="profile-layout">
+                <!-- 左侧导航栏 -->
+                <aside class="profile-sidebar">
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-avatar" id="sidebarAvatar">
+                            <span class="sidebar-avatar-text" id="sidebarAvatarText">U</span>
+                        </div>
+                        <div class="sidebar-user-name" id="sidebarUserName">用户名</div>
+                        <div class="sidebar-user-email" id="sidebarUserEmail">email@example.com</div>
+                    </div>
+                    <nav class="sidebar-nav">
+                        <a href="javascript:void(0)" class="sidebar-nav-item active" data-page="profile" onclick="switchProfilePage('profile')">
+                            <span class="nav-icon">👤</span>
+                            <span class="nav-text">个人信息</span>
+                        </a>
+                        <a href="javascript:void(0)" class="sidebar-nav-item" data-page="orders" onclick="switchProfilePage('orders')">
+                            <span class="nav-icon">📦</span>
+                            <span class="nav-text">我的订单</span>
+                        </a>
+                        <a href="javascript:void(0)" class="sidebar-nav-item" data-page="addresses" onclick="switchProfilePage('addresses')">
+                            <span class="nav-icon">📍</span>
+                            <span class="nav-text">收货地址</span>
+                        </a>
+                        <a href="javascript:void(0)" class="sidebar-nav-item" data-page="settings" onclick="switchProfilePage('settings')">
+                            <span class="nav-icon">⚙️</span>
+                            <span class="nav-text">账户设置</span>
+                        </a>
+                    </nav>
+                    <!-- 移动端底部导航 -->
+                    <nav class="sidebar-nav-mobile">
+                        <a href="javascript:void(0)" class="nav-mobile-item active" data-page="profile" onclick="switchProfilePage('profile')">
+                            <span class="nav-mobile-icon">👤</span>
+                            <span class="nav-mobile-text">个人信息</span>
+                        </a>
+                        <a href="javascript:void(0)" class="nav-mobile-item" data-page="orders" onclick="switchProfilePage('orders')">
+                            <span class="nav-mobile-icon">📦</span>
+                            <span class="nav-mobile-text">订单</span>
+                        </a>
+                        <a href="javascript:void(0)" class="nav-mobile-item" data-page="addresses" onclick="switchProfilePage('addresses')">
+                            <span class="nav-mobile-icon">📍</span>
+                            <span class="nav-mobile-text">地址</span>
+                        </a>
+                        <a href="javascript:void(0)" class="nav-mobile-item" data-page="settings" onclick="switchProfilePage('settings')">
+                            <span class="nav-mobile-icon">⚙️</span>
+                            <span class="nav-mobile-text">设置</span>
+                        </a>
+                    </nav>
+                </aside>
+
+                <!-- 右侧内容区域 -->
+                <main class="profile-content">
+                    <!-- 统计信息卡片 -->
+                    <div class="profile-stats-card">
+                        <div class="stat-item" onclick="switchProfilePage('orders', 'pending')">
+                            <div class="stat-icon stat-icon-pending">💰</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statPending">0</div>
+                                <div class="stat-label">待付款</div>
+                            </div>
+                        </div>
+                        <div class="stat-item" onclick="switchProfilePage('orders', 'shipping')">
+                            <div class="stat-icon stat-icon-shipping">🚚</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statShipping">0</div>
+                                <div class="stat-label">待收货</div>
+                            </div>
+                        </div>
+                        <div class="stat-item" onclick="switchProfilePage('orders', 'review')">
+                            <div class="stat-icon stat-icon-review">⭐</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statReview">0</div>
+                                <div class="stat-label">待评价</div>
+                            </div>
+                        </div>
+                        <div class="stat-item" onclick="switchProfilePage('orders')">
+                            <div class="stat-icon stat-icon-all">📋</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="statAll">0</div>
+                                <div class="stat-label">全部订单</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 快捷操作区域 -->
+                    <div class="profile-quick-actions">
+                        <h3 class="quick-actions-title">快捷操作</h3>
+                        <div class="quick-actions-grid">
+                            <div class="quick-action-item" onclick="showToast('收藏功能开发中', 'info', '提示')">
+                                <div class="quick-action-icon">❤️</div>
+                                <div class="quick-action-text">我的收藏</div>
+                            </div>
+                            <div class="quick-action-item" onclick="showToast('优惠券功能开发中', 'info', '提示')">
+                                <div class="quick-action-icon">🎫</div>
+                                <div class="quick-action-text">优惠券</div>
+                            </div>
+                            <div class="quick-action-item" onclick="showToast('积分功能开发中', 'info', '提示')">
+                                <div class="quick-action-icon">🎁</div>
+                                <div class="quick-action-text">积分</div>
+                            </div>
+                            <div class="quick-action-item" onclick="showToast('客服功能开发中', 'info', '提示')">
+                                <div class="quick-action-icon">💬</div>
+                                <div class="quick-action-text">客服中心</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 动态内容区域 -->
+                    <div class="profile-content-area">
+                        <!-- 个人信息页面 -->
+                        <div class="content-page active" id="page-profile">
+                            <div class="profile-card">
+                                <div class="profile-card-header">
+                                    <h3 class="card-title">
+                                        <span class="card-icon">👤</span>
+                                        个人信息
+                                    </h3>
+                                    <button class="btn btn-secondary btn-sm" onclick="editProfile()">
+                                        <span class="btn-icon">✏️</span>
+                                        <span>编辑</span>
+                                    </button>
+                                </div>
+                                <div class="profile-info-grid">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <span class="info-icon">👤</span>
+                                            用户名
+                                        </div>
+                                        <div class="info-value" id="infoUsername">-</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <span class="info-icon">📧</span>
+                                            邮箱地址
+                                        </div>
+                                        <div class="info-value" id="infoEmail">-</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <span class="info-icon">📅</span>
+                                            注册时间
+                                        </div>
+                                        <div class="info-value" id="infoCreatedAt">-</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <span class="info-icon">🆔</span>
+                                            用户ID
+                                        </div>
+                                        <div class="info-value" id="infoUserId">-</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 我的订单页面 -->
+                        <div class="content-page" id="page-orders">
+                            <div class="profile-card">
+                                <div class="profile-card-header">
+                                    <h3 class="card-title">
+                                        <span class="card-icon">📦</span>
+                                        我的订单
+                                    </h3>
+                                </div>
+                                <div class="orders-filter">
+                                    <button class="filter-btn active" data-filter="all" onclick="filterOrders('all')">全部</button>
+                                    <button class="filter-btn" data-filter="pending" onclick="filterOrders('pending')">待付款</button>
+                                    <button class="filter-btn" data-filter="shipping" onclick="filterOrders('shipping')">待收货</button>
+                                    <button class="filter-btn" data-filter="review" onclick="filterOrders('review')">待评价</button>
+                                </div>
+                                <div class="orders-list" id="ordersList">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📦</div>
+                                        <div class="empty-text">暂无订单</div>
+                                        <button class="btn btn-primary" onclick="window.location.href='index.html'">去购物</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 收货地址页面 -->
+                        <div class="content-page" id="page-addresses">
+                            <div class="profile-card">
+                                <div class="profile-card-header">
+                                    <h3 class="card-title">
+                                        <span class="card-icon">📍</span>
+                                        收货地址
+                                    </h3>
+                                    <button class="btn btn-primary btn-sm" onclick="showToast('添加地址功能开发中', 'info', '提示')">
+                                        <span class="btn-icon">+</span>
+                                        <span>添加地址</span>
+                                    </button>
+                                </div>
+                                <div class="addresses-list" id="addressesList">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📍</div>
+                                        <div class="empty-text">暂无收货地址</div>
+                                        <button class="btn btn-primary" onclick="showToast('添加地址功能开发中', 'info', '提示')">添加地址</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 账户设置页面 -->
+                        <div class="content-page" id="page-settings">
+                            <div class="profile-card">
+                                <div class="profile-card-header">
+                                    <h3 class="card-title">
+                                        <span class="card-icon">⚙️</span>
+                                        账户设置
+                                    </h3>
+                                </div>
+                                <div class="profile-actions">
+                                    <button class="action-btn action-primary" onclick="changePassword()">
+                                        <span class="action-icon">🔒</span>
+                                        <span class="action-text">修改密码</span>
+                                        <span class="action-arrow">→</span>
+                                    </button>
+                                    <button class="action-btn action-secondary" onclick="showToast('隐私设置功能开发中', 'info', '提示')">
+                                        <span class="action-icon">🔐</span>
+                                        <span class="action-text">隐私设置</span>
+                                        <span class="action-arrow">→</span>
+                                    </button>
+                                    <button class="action-btn action-secondary" onclick="showToast('通知设置功能开发中', 'info', '提示')">
+                                        <span class="action-icon">🔔</span>
+                                        <span class="action-text">通知设置</span>
+                                        <span class="action-arrow">→</span>
+                                    </button>
+                                    <button class="action-btn action-danger" onclick="handleLogout()">
+                                        <span class="action-icon">🚪</span>
+                                        <span class="action-text">退出登录</span>
+                                        <span class="action-arrow">→</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 使用独立的分页状态变量，避免与全局 currentPage 冲突
+        let profileCurrentPage = 'profile';
+        let currentOrderFilter = 'all';
+
+        // 将用户信息同步到侧边栏/信息卡片/顶部栏
+        function applyUserToUI(user) {
+            if (!user) return;
+            const username = user.username || '未设置';
+            const email = user.email || '未设置';
+            const userId = user.id || '-';
+            const createdAtValue = user.created_at || user.createdAt;
+            const createdAt = createdAtValue ? new Date(createdAtValue).toLocaleString('zh-CN') : '-';
+
+            // 侧边栏
+            const sidebarAvatarText = document.getElementById('sidebarAvatarText');
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            const sidebarUserEmail = document.getElementById('sidebarUserEmail');
+            if (sidebarAvatarText) sidebarAvatarText.textContent = username.charAt(0).toUpperCase();
+            if (sidebarUserName) sidebarUserName.textContent = username;
+            if (sidebarUserEmail) sidebarUserEmail.textContent = email;
+
+            // 个人信息卡片
+            const infoUsername = document.getElementById('infoUsername');
+            const infoEmail = document.getElementById('infoEmail');
+            const infoUserId = document.getElementById('infoUserId');
+            const infoCreatedAt = document.getElementById('infoCreatedAt');
+            if (infoUsername) infoUsername.textContent = username;
+            if (infoEmail) infoEmail.textContent = email;
+            if (infoUserId) infoUserId.textContent = userId;
+            if (infoCreatedAt) infoCreatedAt.textContent = createdAt;
+
+            // 顶部用户栏
+            if (typeof updateUserInfo === 'function') {
+                updateUserInfo();
+            }
+        }
+
+        // 加载用户信息
+        async function loadProfile() {
+            // 占位提示，避免空白
+            applyUserToUI({ username: '加载中...', email: '加载中...', id: '-', created_at: null });
+
+            const token = typeof getAuthToken === 'function' ? getAuthToken() : localStorage.getItem('authToken');
+            const cachedUser = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+
+            if (!token) {
+                // 无 token，回退本地或引导登录
+                if (cachedUser) {
+                    applyUserToUI(cachedUser);
+                    return;
+                }
+                showToast('请先登录', 'warning', '提示');
+                setTimeout(() => window.location.href = 'login.html', 1200);
+                return;
+            }
+
+            // 有 token 时，强制从后端拉取
+            try {
+                const res = await getCurrentUserAPI();
+                if (res && res.success !== false && res.data) {
+                    const backendUser = res.data;
+                    if (typeof setCurrentUser === 'function') {
+                        setCurrentUser(backendUser);
+                    }
+                    applyUserToUI(backendUser);
+                    return;
+                }
+                // 接口返回失败
+                const msg = (res && res.message) ? res.message : '用户信息获取失败，请重新登录';
+                showToast(msg, 'warning', '提示');
+                if (typeof logout === 'function') logout();
+                setTimeout(() => window.location.href = 'login.html', 1200);
+            } catch (err) {
+                console.error('获取用户信息失败:', err);
+                showToast('登录已失效，请重新登录', 'warning', '提示');
+                if (typeof logout === 'function') logout();
+                setTimeout(() => window.location.href = 'login.html', 1200);
+            }
+        }
+
+        // 加载统计数据
+        function loadStats() {
+            const orders = getOrders();
+            const stats = calculateOrderStats(orders);
+            
+            document.getElementById('statPending').textContent = stats.pending;
+            document.getElementById('statShipping').textContent = stats.shipping;
+            document.getElementById('statReview').textContent = stats.review;
+            document.getElementById('statAll').textContent = stats.all;
+        }
+
+        // 计算订单统计
+        function calculateOrderStats(orders) {
+            if (!orders || orders.length === 0) {
+                return { pending: 0, shipping: 0, review: 0, all: 0 };
+            }
+
+            return {
+                pending: orders.filter(o => o.status === 'pending').length,
+                shipping: orders.filter(o => o.status === 'shipping').length,
+                review: orders.filter(o => o.status === 'completed' && (o.reviewed === undefined || !o.reviewed)).length,
+                all: orders.length
+            };
+        }
+
+        // 获取订单数据
+        function getOrders() {
+            const ordersStr = localStorage.getItem('orders');
+            return ordersStr ? JSON.parse(ordersStr) : [];
+        }
+
+        // 切换页面
+        function switchProfilePage(page, filter) {
+            profileCurrentPage = page;
+            
+            // 更新导航高亮
+            document.querySelectorAll('.sidebar-nav-item, .nav-mobile-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-page') === page) {
+                    item.classList.add('active');
+                }
+            });
+
+            // 隐藏所有内容页面
+            document.querySelectorAll('.content-page').forEach(pageEl => {
+                pageEl.classList.remove('active');
+            });
+
+            // 显示对应页面
+            const targetPage = document.getElementById(`page-${page}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                
+                // 如果是订单页面，加载订单列表
+                if (page === 'orders') {
+                    if (filter) {
+                        currentOrderFilter = filter;
+                        filterOrders(filter);
+                    } else {
+                        loadOrders();
+                    }
+                } else if (page === 'addresses') {
+                    loadAddresses();
+                }
+            }
+        }
+
+        // 加载订单列表
+        function loadOrders(filter = 'all') {
+            const orders = getOrders();
+            const ordersListEl = document.getElementById('ordersList');
+            
+            if (!orders || orders.length === 0) {
+                ordersListEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <div class="empty-text">暂无订单</div>
+                        <button class="btn btn-primary" onclick="window.location.href='index.html'">去购物</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let filteredOrders = orders;
+            if (filter !== 'all') {
+                if (filter === 'review') {
+                    filteredOrders = orders.filter(o => o.status === 'completed' && (o.reviewed === undefined || !o.reviewed));
+                } else {
+                    filteredOrders = orders.filter(o => o.status === filter);
+                }
+            }
+
+            if (filteredOrders.length === 0) {
+                ordersListEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <div class="empty-text">暂无${getFilterLabel(filter)}订单</div>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersListEl.innerHTML = filteredOrders.map(order => {
+                const orderTotal = order.totalPrice || order.total || 0;
+                const orderDate = order.createdAt ? new Date(order.createdAt).toLocaleString('zh-CN') : '-';
+                const orderNumber = order.orderNumber || order.id;
+                const reviewed = order.reviewed !== undefined ? order.reviewed : false;
+                
+                return `
+                <div class="order-item">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <span class="order-number">订单号：${orderNumber}</span>
+                            <span class="order-date">${orderDate}</span>
+                        </div>
+                        <div class="order-status order-status-${order.status}">${getOrderStatusLabel(order.status)}</div>
+                    </div>
+                    <div class="order-products">
+                        ${(order.items || []).map(item => {
+                            const itemImage = item.image || 'https://via.placeholder.com/60x60?text=商品';
+                            const itemName = item.name || '商品';
+                            const itemPrice = item.price || 0;
+                            const itemQuantity = item.quantity || 1;
+                            const itemSpec = item.spec || item.selectedSpec || '';
+                            
+                            return `
+                            <div class="order-product">
+                                <img src="${itemImage}" alt="${itemName}" class="order-product-image">
+                                <div class="order-product-info">
+                                    <div class="order-product-name">${itemName}</div>
+                                    ${itemSpec ? `<div class="order-product-spec">${itemSpec}</div>` : ''}
+                                </div>
+                                <div class="order-product-price">¥${itemPrice}</div>
+                                <div class="order-product-quantity">x${itemQuantity}</div>
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="order-footer">
+                        <div class="order-total">合计：<span class="total-price">¥${orderTotal}</span></div>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? '<button class="btn btn-primary btn-sm" onclick="payOrder(' + order.id + ')">去付款</button>' : ''}
+                            ${order.status === 'shipping' ? '<button class="btn btn-secondary btn-sm" onclick="confirmReceive(' + order.id + ')">确认收货</button>' : ''}
+                            ${order.status === 'completed' && !reviewed ? '<button class="btn btn-secondary btn-sm" onclick="reviewOrder(' + order.id + ')">评价</button>' : ''}
+                            <button class="btn btn-secondary btn-sm" onclick="viewOrderDetail(${order.id})">查看详情</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // 筛选订单
+        function filterOrders(filter) {
+            currentOrderFilter = filter;
+            
+            // 更新筛选按钮状态
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-filter') === filter) {
+                    btn.classList.add('active');
+                }
+            });
+
+            loadOrders(filter);
+        }
+
+        // 获取筛选标签
+        function getFilterLabel(filter) {
+            const labels = {
+                all: '全部',
+                pending: '待付款',
+                shipping: '待收货',
+                review: '待评价'
+            };
+            return labels[filter] || '全部';
+        }
+
+        // 获取订单状态标签
+        function getOrderStatusLabel(status) {
+            const labels = {
+                pending: '待付款',
+                shipping: '待收货',
+                completed: '已完成',
+                cancelled: '已取消'
+            };
+            return labels[status] || status;
+        }
+
+        // 加载收货地址
+        function loadAddresses() {
+            const addresses = getAddresses();
+            const addressesListEl = document.getElementById('addressesList');
+            
+            if (!addresses || addresses.length === 0) {
+                addressesListEl.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📍</div>
+                        <div class="empty-text">暂无收货地址</div>
+                        <button class="btn btn-primary" onclick="showToast('添加地址功能开发中', 'info', '提示')">添加地址</button>
+                    </div>
+                `;
+                return;
+            }
+
+            addressesListEl.innerHTML = addresses.map((addr, index) => `
+                <div class="address-item ${addr.isDefault ? 'default' : ''}">
+                    <div class="address-info">
+                        <div class="address-header">
+                            <span class="address-name">${addr.name}</span>
+                            <span class="address-phone">${addr.phone}</span>
+                            ${addr.isDefault ? '<span class="address-default-badge">默认</span>' : ''}
+                        </div>
+                        <div class="address-detail">${addr.province} ${addr.city} ${addr.district} ${addr.detail}</div>
+                    </div>
+                    <div class="address-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="editAddress(${index})">编辑</button>
+                        <button class="btn btn-secondary btn-sm" onclick="deleteAddress(${index})">删除</button>
+                        ${!addr.isDefault ? '<button class="btn btn-primary btn-sm" onclick="setDefaultAddress(${index})">设为默认</button>' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 获取收货地址
+        function getAddresses() {
+            const addressesStr = localStorage.getItem('addresses');
+            return addressesStr ? JSON.parse(addressesStr) : [];
+        }
+
+        // 订单相关操作
+        function payOrder(orderId) {
+            showToast('支付功能开发中', 'info', '提示');
+        }
+
+        function confirmReceive(orderId) {
+            if (confirm('确认已收到商品吗？')) {
+                const orders = getOrders();
+                const order = orders.find(o => o.id === orderId);
+                if (order) {
+                    order.status = 'completed';
+                    order.reviewed = false; // 标记为未评价
+                    localStorage.setItem('orders', JSON.stringify(orders));
+                    loadOrders(currentOrderFilter);
+                    loadStats();
+                    showToast('确认收货成功', 'success', '提示');
+                }
+            }
+        }
+
+        function reviewOrder(orderId) {
+            showToast('评价功能开发中', 'info', '提示');
+        }
+
+        function viewOrderDetail(orderId) {
+            showToast('订单详情功能开发中', 'info', '提示');
+        }
+
+        // 地址相关操作
+        function editAddress(index) {
+            showToast('编辑地址功能开发中', 'info', '提示');
+        }
+
+        function deleteAddress(index) {
+            if (confirm('确定要删除这个地址吗？')) {
+                const addresses = getAddresses();
+                addresses.splice(index, 1);
+                localStorage.setItem('addresses', JSON.stringify(addresses));
+                loadAddresses();
+                showToast('删除成功', 'success', '提示');
+            }
+        }
+
+        function setDefaultAddress(index) {
+            const addresses = getAddresses();
+            addresses.forEach(addr => addr.isDefault = false);
+            addresses[index].isDefault = true;
+            localStorage.setItem('addresses', JSON.stringify(addresses));
+            loadAddresses();
+            showToast('已设为默认地址', 'success', '提示');
+        }
+
+        // 编辑资料
+        function editProfile() {
+            window.location.href = 'profile-edit.html';
+        }
+
+        // 修改密码
+        function changePassword() {
+            showToast('修改密码功能开发中', 'info', '提示');
+        }
+
+        // 退出登录
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                logout();
+                showToast('已退出登录', 'success', '提示');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            loadProfile();
+            loadStats();
+            loadOrders();
+            updateCartCount();
+        });
+
+        // 页面显示时刷新（从编辑页面返回时或登录后）
+        window.addEventListener('pageshow', function(event) {
+            // 每次页面显示时都刷新用户信息，确保登录后能正确显示
+            loadProfile();
+            loadStats();
+        });
+
+        // 页面可见性变化时刷新（切换标签页回来时）
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                loadProfile();
+                loadStats();
+            }
+        });
+    </script>
+</body>
+</html>
+

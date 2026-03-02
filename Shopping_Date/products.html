@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品管理 - 商家后台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>淘淘商家后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <div class="nav-item-dropdown active">
+                    <div class="nav-item" onclick="toggleDropdown(this.closest('.nav-item-dropdown'))">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-text">商品管理</span>
+                        <span class="nav-arrow">▼</span>
+                    </div>
+                    <ul class="nav-dropdown-menu" onclick="event.stopPropagation()">
+                        <li><a href="javascript:void(0)" class="nav-dropdown-item active" onclick="switchProductView('list', this); event.stopPropagation();">商品列表</a></li>
+                        <li><a href="javascript:void(0)" class="nav-dropdown-item" onclick="switchProductView('add', this); event.stopPropagation();">发布商品</a></li>
+                    </ul>
+                </div>
+                <a href="orders.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">订单管理</span>
+                </a>
+                <a href="aftersales.html" class="nav-item">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-text">售后管理</span>
+                </a>
+                <a href="marketing.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">营销与数据</span>
+                </a>
+                <a href="finance.html" class="nav-item">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">资金结算</span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">消息中心</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">店铺设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>商品管理</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">商家：测试店铺</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <!-- 商品列表视图 -->
+            <div class="product-view active" id="view-list">
+                <!-- 搜索和筛选 -->
+                <section class="filter-section">
+                    <div class="filter-bar">
+                        <div class="search-box">
+                            <input type="text" id="productSearch" placeholder="搜索商品名称或SKU..." onkeyup="handleProductSearch(event)">
+                            <button onclick="performProductSearch()">搜索</button>
+                        </div>
+                        <div class="filter-group">
+                            <label>状态筛选：</label>
+                            <select id="statusFilter" onchange="applyProductFilters()">
+                                <option value="">全部</option>
+                                <option value="on_sale">在售</option>
+                                <option value="off_sale">下架</option>
+                                <option value="low_stock">库存不足</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 商品列表 -->
+                <section class="content-section">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAllProducts" onchange="toggleSelectAllProducts()"></th>
+                                    <th>商品信息</th>
+                                    <th>SKU</th>
+                                    <th>价格</th>
+                                    <th>库存</th>
+                                    <th>销量</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody">
+                                <!-- 商品列表将通过JS动态加载 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="productPagination">
+                        <!-- 分页控件将通过JS动态生成 -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- 发布商品视图 -->
+            <div class="product-view" id="view-add">
+                <section class="page-section">
+                    <div class="page-section-header">
+                        <div>
+                            <h2 class="page-title">商品基础信息</h2>
+                            <p class="page-subtitle">完善商品标题、类目和主图，有助于提升商品曝光和转化。</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn btn-secondary" onclick="switchProductView('list')">返回商品列表</button>
+                            <button class="btn btn-secondary" onclick="saveProductDraft()">保存草稿</button>
+                            <button class="btn btn-primary" onclick="submitProduct()">发布商品</button>
+                        </div>
+                    </div>
+
+                    <div class="product-form-layout">
+                        <div class="product-form-main">
+                            <form id="productForm">
+                                <input type="hidden" id="productId">
+
+                                <!-- 基础信息 -->
+                                <div class="form-section">
+                                    <h3>基础信息</h3>
+                                    <div class="form-group">
+                                        <label>商品标题 <span class="required">*</span></label>
+                                        <input type="text" id="productName" required placeholder="请输入商品标题，建议控制在 20 字以内">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>商品类目 <span class="required">*</span></label>
+                                        <select id="productCategory" required>
+                                            <option value="">请选择类目</option>
+                                            <option value="electronics">电子产品</option>
+                                            <option value="clothing">服装</option>
+                                            <option value="food">食品</option>
+                                            <option value="books">图书</option>
+                                            <option value="home">家居</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>商品图片 <span class="required">*</span></label>
+                                        <div class="image-upload-area" id="imageUploadArea">
+                                            <input type="file" id="productImages" multiple accept="image/*" onchange="handleImageUpload(event)">
+                                            <div class="upload-placeholder">点击或拖拽上传商品主图，最多 5 张，支持 jpg/png</div>
+                                            <div class="uploaded-images" id="uploadedImages"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 价格与库存 -->
+                                <div class="form-section">
+                                    <h3>价格与库存</h3>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>商品售价 <span class="required">*</span></label>
+                                            <input type="number" id="productPrice" required min="0" step="0.01" placeholder="0.00">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>库存数量 <span class="required">*</span></label>
+                                            <input type="number" id="productStock" required min="0" placeholder="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>商品描述</label>
+                                        <textarea id="productDescription" rows="4" placeholder="建议从卖点、材质、规格、使用场景等方面详细描述商品信息"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- 商品规格 -->
+                                <div class="form-section">
+                                    <h3>商品规格（可选）</h3>
+                                    <p class="section-tip">如需区分颜色、尺寸等，可以添加商品规格，方便用户选择。</p>
+                                    <div id="specsContainer">
+                                        <!-- 规格选项将通过 JS 动态生成 -->
+                                    </div>
+                                    <button type="button" class="btn btn-secondary" onclick="addSpecGroup()">+ 添加规格</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <aside class="product-form-aside">
+                            <div class="aside-card">
+                                <h3>发布小贴士</h3>
+                                <ul class="tips-list">
+                                    <li>清晰的商品标题更容易被用户搜索到。</li>
+                                    <li>建议上传多张不同角度的商品图片。</li>
+                                    <li>价格和库存请根据实际情况填写，避免缺货。</li>
+                                </ul>
+                            </div>
+                            <div class="aside-card">
+                                <h3>当前操作</h3>
+                                <p class="aside-desc">您正在发布一个新的商品，保存后可以在"商品管理"中进行查看和编辑。</p>
+                                <button class="btn btn-primary btn-block" onclick="submitProduct()">立即发布</button>
+                                <button class="btn btn-secondary btn-block" onclick="saveProductDraft()" style="margin-top:10px;">保存为草稿</button>
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+        <!-- 原弹窗发布商品逻辑已迁移到独立页面 product-add.html -->
+
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/sidebar-dropdown.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!checkMerchantLogin()) return;
+            initProductsPage();
+            
+            // 检查 URL 参数，如果 action=add，则切换到发布商品视图
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('action') === 'add') {
+                switchProductView('add');
+            } else {
+                // 默认展开商品管理下拉菜单
+                const productDropdown = document.querySelector('.nav-item-dropdown');
+                if (productDropdown && typeof expandDropdown === 'function') {
+                    expandDropdown(productDropdown);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
+

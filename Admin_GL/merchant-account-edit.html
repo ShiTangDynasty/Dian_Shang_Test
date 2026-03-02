@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑账户信息 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/merchant-account-edit.css">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><h2>管理员后台</h2></div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">首页概览</span></a>
+                <a href="users.html" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">用户管理</span></a>
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants"><span class="nav-icon">🏪</span><span class="nav-text">商户管理</span><span class="submenu-arrow">▼</span></a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li><a href="merchant-account.html" class="submenu-item active" data-page="merchant-account">账户信息</a></li>
+                        <li><a href="merchant-info.html" class="submenu-item" data-page="merchant-info">店铺信息</a></li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item"><span class="nav-icon">📦</span><span class="nav-text">商品管理</span></a>
+                <a href="categories.html" class="nav-item"><span class="nav-icon">📁</span><span class="nav-text">分类管理</span></a>
+            </nav>
+            <div class="sidebar-footer"><button class="btn-logout" onclick="handleAdminLogout()">退出登录</button></div>
+        </aside>
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="javascript:history.back()" class="back-link">← 返回</a>
+                    <h1>编辑账户信息</h1>
+                </div>
+                <div class="header-right"><span class="user-name">管理员：<span id="adminName">admin</span></span></div>
+            </header>
+
+            <!-- 加载状态 -->
+            <div class="add-page-container" id="loadingState">
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>加载账户信息...</p>
+                </div>
+            </div>
+
+            <!-- 空状态 -->
+            <div id="emptyState" class="add-page-container u-display-none">
+                <div class="empty-state">
+                    <div class="empty-state-icon">❌</div>
+                    <h3>账户不存在</h3>
+                    <p>该账户可能被已删除或ID无效</p>
+                    <a href="merchant-account.html" class="btn btn-primary">返回列表</a>
+                </div>
+            </div>
+
+            <!-- 编辑表单 -->
+            <div id="editFormContainer" class="add-page-container u-display-none">
+                <div class="add-card">
+                    <div class="card-header">
+                        <div class="card-icon">✏️</div>
+                        <h2>编辑账户信息</h2>
+                    </div>
+                    <form id="accountEditForm" onsubmit="handleEditAccount(event)">
+                        <input type="hidden" id="editAccountId" name="id">
+
+                        <div class="form-group">
+                            <label>商户头像</label>
+                            <div class="avatar-upload-container">
+                                <div class="avatar-preview" id="editAccountAvatarPreview">
+                                    <img id="editAccountAvatarImage" src="" alt="头像预览" class="u-display-none">
+                                    <div class="avatar-placeholder" id="editAccountAvatarPlaceholder">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="avatar-upload-controls">
+                                    <label for="editAccountAvatarInput" class="btn-avatar-upload"><span>📷</span> 选择头像</label>
+                                    <input type="file" id="editAccountAvatarInput" accept="image/*" class="u-display-none" onchange="handleEditAccountAvatarSelect(event)">
+                                    <button type="button" id="removeEditAccountAvatarBtn" onclick="removeEditAccountAvatar()" class="btn-avatar-remove u-display-none"><span>🗑️</span> 移除</button>
+                                    <small class="form-hint">支持 JPG、PNG 格式，大小不超过 2MB</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>登录账号 <span class="required">*</span></label>
+                                <input type="text" id="editAccountUsername" required placeholder="请输入登录账号">
+                                <div class="field-error" id="editAccountUsername-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>登录邮箱 <span class="required">*</span></label>
+                                <input type="email" id="editAccountEmail" required placeholder="请输入登录邮箱">
+                                <div class="field-error" id="editAccountEmail-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">🔒</span>
+                                    登录密码
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="editAccountPassword" placeholder="留空则不修改密码">
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('editAccountPassword')" aria-label="显示/隐藏密码">
+                                        <span class="password-toggle-icon">
+                                            <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </div>
+                                <small class="form-hint">留空则不修改密码，密码长度至少6个字符</small>
+                                <div class="field-error" id="editAccountPassword-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>账户状态</label>
+                                <select id="editAccountStatus">
+                                    <option value="active">正常</option>
+                                    <option value="inactive">禁用</option>
+                                    <option value="banned">封禁</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="goBackToView()"><span>✕</span> 取消</button>
+                            <button type="submit" class="btn btn-primary" id="saveBtn"><span>💾</span> 保存更改</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 加载遮罩 -->
+    <div id="loadingOverlay" class="loading-overlay u-display-none">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 页面状态
+        let editAccountPageState = {
+            accountId: null,
+            account: null,
+            newAvatar: null,
+            originalUsername: '',
+            originalEmail: '',
+            isLoading: false
+        };
+
+        // 初始化页面
+        function initEditAccountPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 检查URL参数
+            checkUrlParams();
+        }
+
+        // 检查URL参数
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const accountId = urlParams.get('id');
+
+            if (!accountId || isNaN(parseInt(accountId))) {
+                showEmptyState();
+                return;
+            }
+
+            editAccountPageState.accountId = parseInt(accountId);
+            loadAccountDetail();
+        }
+
+        // 加载账户详情
+        async function loadAccountDetail() {
+            if (editAccountPageState.isLoading) return;
+            editAccountPageState.isLoading = true;
+
+            showLoadingState();
+
+            try {
+                const result = await getMerchantAccountDetailAPI(editAccountPageState.accountId);
+
+                // 检查结果是否存在（登录过期时 api.js 会抛出错误）
+                if (!result) {
+                    showEmptyState();
+                    return;
+                }
+
+                if (result.success && result.data) {
+                    editAccountPageState.account = result.data;
+                    renderAccountForm();
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('加载账户详情错误:', error);
+
+                // 如果是登录过期错误，api.js 已经处理了（显示对话框），这里不需要额外处理
+                if (error.isAuthError) {
+                    return;
+                }
+
+                showEmptyState();
+                showToast('加载失败：' + error.message, 'error');
+            } finally {
+                editAccountPageState.isLoading = false;
+            }
+        }
+
+        // 渲染账户表单
+        function renderAccountForm() {
+            const account = editAccountPageState.account;
+
+            // 保存原始值用于唯一性检查
+            editAccountPageState.originalUsername = account.username || '';
+            editAccountPageState.originalEmail = account.email || '';
+
+            // 填充表单
+            document.getElementById('editAccountId').value = account.id;
+            document.getElementById('editAccountUsername').value = account.username || '';
+            document.getElementById('editAccountEmail').value = account.email || '';
+            document.getElementById('editAccountStatus').value = account.status || 'active';
+
+            // 更新头像预览
+            updateEditAccountAvatarPreview(account.avatar || null);
+
+            // 显示表单
+            hideElement(document.getElementById('loadingState'));
+            showElementAs(document.getElementById('editFormContainer'), 'block');
+        }
+
+        // 显示加载状态
+        function showLoadingState() {
+            showElementAs(document.getElementById('loadingState'), 'flex');
+            hideElement(document.getElementById('emptyState'));
+            hideElement(document.getElementById('editFormContainer'));
+        }
+
+        // 显示空状态
+        function showEmptyState() {
+            hideElement(document.getElementById('loadingState'));
+            showElementAs(document.getElementById('emptyState'), 'flex');
+            hideElement(document.getElementById('editFormContainer'));
+        }
+
+        // 切换密码可见性
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const wrapper = input.parentElement;
+            const toggleBtn = wrapper.querySelector('.password-toggle');
+            const eyeIcon = toggleBtn.querySelector('.eye-icon');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeIcon.classList.add('is-visible');
+                eyeIcon.classList.remove('is-obscured');
+            } else {
+                input.type = 'password';
+                eyeIcon.classList.add('is-obscured');
+                eyeIcon.classList.remove('is-visible');
+            }
+        }
+
+        // 更新头像预览
+        function updateEditAccountAvatarPreview(avatarUrl) {
+            const previewImg = document.getElementById('editAccountAvatarImage');
+            const placeholder = document.getElementById('editAccountAvatarPlaceholder');
+            const removeBtn = document.getElementById('removeEditAccountAvatarBtn');
+
+            if (avatarUrl) {
+                previewImg.src = avatarUrl;
+                showElementAs(previewImg, 'block');
+                hideElement(placeholder);
+                showElementAs(removeBtn, 'inline-flex');
+            } else {
+                hideElement(previewImg);
+                showElementAs(placeholder, 'flex');
+                hideElement(removeBtn);
+            }
+        }
+
+        // 处理头像选择
+        function handleEditAccountAvatarSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // 验证文件大小
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('图片大小不能超过2MB', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            // 验证文件类型
+            if (!file.type.match(/^image\/(jpeg|png|gif|webp)$/)) {
+                showToast('只支持 JPG、PNG、GIF、WEBP 格式', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // 压缩图片
+                compressImage(e.target.result, function(compressedDataUrl) {
+                    updateEditAccountAvatarPreview(compressedDataUrl);
+                    editAccountPageState.newAvatar = compressedDataUrl;
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 压缩图片
+        function compressImage(dataUrl, callback) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const maxSize = 300;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > maxSize) {
+                        height = height * (maxSize / width);
+                        width = maxSize;
+                    }
+                } else {
+                    if (height > maxSize) {
+                        width = width * (maxSize / height);
+                        height = maxSize;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+                callback(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.src = dataUrl;
+        }
+
+        // 移除头像
+        function removeEditAccountAvatar() {
+            updateEditAccountAvatarPreview(null);
+            editAccountPageState.newAvatar = null;
+            document.getElementById('editAccountAvatarInput').value = '';
+        }
+
+        // 显示字段错误
+        function showFieldError(fieldId, message) {
+            const errorEl = document.getElementById(fieldId + '-error');
+            if (errorEl) {
+                errorEl.textContent = message;
+            }
+        }
+
+        // 清除字段错误
+        function clearFieldErrors() {
+            document.querySelectorAll('.field-error').forEach(el => {
+                el.textContent = '';
+            });
+        }
+
+        // 返回查看页面
+        function goBackToView() {
+            window.location.href = `merchant-account-view.html?id=${editAccountPageState.accountId}`;
+        }
+
+        // 处理表单提交
+        async function handleEditAccount(event) {
+            event.preventDefault();
+
+            const accountId = editAccountPageState.accountId;
+            const username = document.getElementById('editAccountUsername').value.trim();
+            const email = document.getElementById('editAccountEmail').value.trim();
+            const password = document.getElementById('editAccountPassword').value;
+            const status = document.getElementById('editAccountStatus').value;
+
+            // 清除之前的错误
+            clearFieldErrors();
+
+            // 基本验证
+            if (!username) {
+                showFieldError('editAccountUsername', '请输入登录账号');
+                return;
+            }
+            if (username.length > 50) {
+                showFieldError('editAccountUsername', '用户名长度不能超过50个字符');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email) {
+                showFieldError('editAccountEmail', '请输入登录邮箱');
+                return;
+            }
+            if (!emailRegex.test(email)) {
+                showFieldError('editAccountEmail', '请输入有效的邮箱地址');
+                return;
+            }
+
+            if (password && password.length < 6) {
+                showFieldError('editAccountPassword', '密码长度至少6个字符');
+                return;
+            }
+
+            // 显示加载状态
+            const saveBtn = document.getElementById('saveBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="loading-spinner-small"></span> 保存中...';
+            showElementAs(loadingOverlay, 'flex');
+
+            try {
+                // 1. 检查用户名唯一性
+                if (username !== editAccountPageState.originalUsername) {
+                    const usernameCheck = await checkMerchantAccountUsernameAPI(username, accountId);
+                    if (usernameCheck.success && !usernameCheck.available) {
+                        showFieldError('editAccountUsername', '用户名已被使用');
+                        throw new Error('用户名已被使用');
+                    }
+                }
+
+                // 2. 检查邮箱唯一性
+                if (email !== editAccountPageState.originalEmail) {
+                    const emailCheck = await checkMerchantAccountEmailAPI(email, accountId);
+                    if (emailCheck.success && !emailCheck.available) {
+                        showFieldError('editAccountEmail', '邮箱已被使用');
+                        throw new Error('邮箱已被使用');
+                    }
+                }
+
+                // 3. 更新基本信息
+                await updateMerchantAccountDetailAPI(accountId, {
+                    username,
+                    email,
+                    status
+                });
+
+                // 4. 如果有新头像，更新头像
+                if (editAccountPageState.newAvatar) {
+                    await updateMerchantAccountAvatarAPI(accountId, editAccountPageState.newAvatar);
+                }
+
+                // 5. 如果有新密码，更新密码
+                if (password) {
+                    await updateMerchantAccountPasswordAPI(accountId, password);
+                }
+
+                showToast('账户信息更新成功', 'success');
+
+                // 延迟返回查看页面
+                setTimeout(() => {
+                    window.location.href = `merchant-account-view.html?id=${accountId}`;
+                }, 1000);
+
+            } catch (error) {
+                if (!error.message.includes('已被使用')) {
+                    showToast('保存失败：' + error.message, 'error');
+                }
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = '<span>💾</span> 保存更改';
+                hideElement(loadingOverlay);
+            }
+        }
+
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initEditAccountPage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索商品..." value="" onkeyup="handleSearchInput(event)">
+                    <button onclick="performSearch()">搜索</button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 筛选和排序 -->
+    <section class="filter-section">
+        <div class="container">
+            <div class="filter-bar">
+                <div class="filter-left">
+                    <span class="filter-label">分类：</span>
+                    <select id="categoryFilter" onchange="applyFilters()">
+                        <option value="">全部</option>
+                        <option value="electronics">电子产品</option>
+                        <option value="clothing">服装</option>
+                        <option value="food">食品</option>
+                        <option value="books">图书</option>
+                        <option value="home">家居</option>
+                    </select>
+                </div>
+                <div class="filter-right">
+                    <span class="filter-label">排序：</span>
+                    <button class="sort-btn" onclick="sortProducts('price')">价格</button>
+                    <button class="sort-btn" onclick="sortProducts('sales')">销量</button>
+                    <button class="sort-btn" onclick="sortProducts('newest')">最新</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 搜索结果 -->
+    <section class="products-section">
+        <div class="container">
+            <div class="results-header">
+                <h2 id="resultsTitle">搜索结果</h2>
+                <span id="resultsCount">共找到 0 件商品</span>
+            </div>
+            <div class="products-grid" id="searchResults">
+                <!-- 商品列表将通过JS动态加载 -->
+            </div>
+            <div class="pagination" id="pagination">
+                <!-- 分页控件将通过JS动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 页面加载时初始化搜索
+        window.addEventListener('DOMContentLoaded', function() {
+            initSearchPage();
+        });
+    </script>
+</body>
+</html>
+
+

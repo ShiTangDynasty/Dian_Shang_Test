@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑个人信息 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 编辑个人信息页面内容 -->
+    <section class="profile-edit-section">
+        <div class="container">
+            <div class="profile-edit-container">
+                <!-- 页面标题 -->
+                <div class="profile-edit-header">
+                    <button class="btn-back" onclick="goBack()">
+                        <span class="btn-icon">←</span>
+                        <span>返回</span>
+                    </button>
+                    <h2 class="profile-edit-title">
+                        <span class="title-icon">✏️</span>
+                        编辑个人信息
+                    </h2>
+                </div>
+
+                <!-- 编辑表单卡片 -->
+                <div class="profile-edit-card">
+                    <form id="profileEditForm" onsubmit="saveProfile(event)">
+                        <!-- 用户名 -->
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                <span class="label-icon">👤</span>
+                                用户名
+                                <span class="required-mark">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username" 
+                                class="form-input" 
+                                placeholder="请输入用户名"
+                                required
+                                minlength="2"
+                                maxlength="20"
+                            >
+                            <div class="form-error" id="usernameError"></div>
+                            <div class="form-hint">用户名长度为2-20个字符</div>
+                        </div>
+
+                        <!-- 邮箱 -->
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <span class="label-icon">📧</span>
+                                邮箱地址
+                                <span class="required-mark">*</span>
+                            </label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input" 
+                                placeholder="请输入邮箱地址"
+                                required
+                            >
+                            <div class="form-error" id="emailError"></div>
+                            <div class="form-hint">请输入有效的邮箱地址</div>
+                        </div>
+
+                        <!-- 表单操作按钮 -->
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary btn-cancel" onclick="goBack()">
+                                <span class="btn-icon">✕</span>
+                                <span>取消</span>
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-save">
+                                <span class="btn-icon">✓</span>
+                                <span>保存</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 提示信息 -->
+                <div class="profile-edit-tips">
+                    <div class="tip-item">
+                        <span class="tip-icon">ℹ️</span>
+                        <span class="tip-text">修改个人信息后，需要重新登录才能生效</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            loadUserInfo();
+            updateCartCount();
+        });
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('请先登录', 'warning', '提示');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+        }
+
+        // 加载用户信息到表单
+        function loadUserInfo() {
+            const user = getCurrentUser();
+            if (!user) return;
+
+            document.getElementById('username').value = user.username || '';
+            document.getElementById('email').value = user.email || '';
+        }
+
+        // 保存个人信息
+        function saveProfile(event) {
+            event.preventDefault();
+
+            // 清除之前的错误信息
+            clearErrors();
+
+            // 获取表单数据
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            // 验证用户名
+            if (!username) {
+                showError('username', '用户名不能为空');
+                return;
+            }
+
+            if (username.length < 2 || username.length > 20) {
+                showError('username', '用户名长度为2-20个字符');
+                return;
+            }
+
+            // 验证邮箱
+            if (!email) {
+                showError('email', '邮箱不能为空');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('email', '请输入有效的邮箱地址');
+                return;
+            }
+
+            // 获取当前用户
+            const currentUser = getCurrentUser();
+            if (!currentUser) {
+                showToast('请先登录', 'error', '错误');
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+                return;
+            }
+
+            // 禁用提交按钮，防止重复提交
+            const submitBtn = document.querySelector('.btn-primary');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="btn-icon">⏳</span><span>保存中...</span>';
+            }
+
+            // 更新用户信息（异步，连接后端数据库）
+            updateUserData(currentUser.id, {
+                username: username,
+                email: email
+            }).then(result => {
+                if (result.success) {
+                    showToast('个人信息保存成功', 'success', '提示');
+                    setTimeout(() => {
+                        window.location.href = 'profile.html';
+                    }, 1000);
+                } else {
+                    showToast(result.message || '保存失败', 'error', '提示');
+                    // 恢复提交按钮
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<span class="btn-icon">✓</span><span>保存</span>';
+                    }
+                }
+            }).catch(error => {
+                console.error('保存个人信息错误:', error);
+                showToast('保存失败，请稍后重试', 'error', '提示');
+                // 恢复提交按钮
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span class="btn-icon">✓</span><span>保存</span>';
+                }
+            });
+        }
+
+        // 显示错误信息
+        function showError(fieldName, message) {
+            const errorEl = document.getElementById(fieldName + 'Error');
+            if (errorEl) {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+            }
+
+            const inputEl = document.getElementById(fieldName);
+            if (inputEl) {
+                inputEl.classList.add('input-error');
+            }
+        }
+
+        // 清除错误信息
+        function clearErrors() {
+            document.querySelectorAll('.form-error').forEach(el => {
+                el.textContent = '';
+                el.style.display = 'none';
+            });
+
+            document.querySelectorAll('.form-input').forEach(el => {
+                el.classList.remove('input-error');
+            });
+        }
+
+        // 返回个人信息页面
+        function goBack() {
+            window.location.href = 'profile.html';
+        }
+
+        // 实时验证
+        document.getElementById('username').addEventListener('blur', function() {
+            const username = this.value.trim();
+            if (username && (username.length < 2 || username.length > 20)) {
+                showError('username', '用户名长度为2-20个字符');
+            } else {
+                clearFieldError('username');
+            }
+        });
+
+        document.getElementById('email').addEventListener('blur', function() {
+            const email = this.value.trim();
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showError('email', '请输入有效的邮箱地址');
+                } else {
+                    clearFieldError('email');
+                }
+            }
+        });
+
+        // 清除单个字段的错误
+        function clearFieldError(fieldName) {
+            const errorEl = document.getElementById(fieldName + 'Error');
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.style.display = 'none';
+            }
+
+            const inputEl = document.getElementById(fieldName);
+            if (inputEl) {
+                inputEl.classList.remove('input-error');
+            }
+        }
+    </script>
+</body>
+</html>
+

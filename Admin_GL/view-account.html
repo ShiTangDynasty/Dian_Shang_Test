@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账户详情 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/view-account.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="back-btn" onclick="goBackToList()">
+                        <span>←</span> 返回列表
+                    </button>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 详情内容 -->
+            <div class="detail-page-container">
+                <div class="detail-header">
+                    <h1>账户详情</h1>
+                </div>
+
+                <!-- 加载状态 -->
+                <div id="loadingState" class="u-center-pad60">
+                    <div class="loading-spinner"></div>
+                    <p class="u-mt-16-text-secondary">加载中...</p>
+                </div>
+
+                <!-- 账户详情 -->
+                <div id="accountDetail" class="u-display-none">
+                    <div class="detail-card">
+                        <div class="detail-avatar-section">
+                            <div class="detail-avatar-large">
+                                <img id="detailAvatar" src="" alt="头像" class="u-display-none">
+                                <svg id="detailAvatarPlaceholder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/>
+                                </svg>
+                            </div>
+                            <div class="account-name" id="detailUsername">-</div>
+                            <div class="account-status-badge" id="detailStatus">-</div>
+                        </div>
+
+                        <div class="detail-info-section">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>账户ID</label>
+                                    <span id="detailId">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>商户ID</label>
+                                    <span id="detailMerchantId">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>登录邮箱</label>
+                                    <span id="detailEmail">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>注册时间</label>
+                                    <span id="detailCreatedAt">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>最后登录</label>
+                                    <span id="detailLastLogin">暂无记录</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>更新时间</label>
+                                    <span id="detailUpdatedAt">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-actions">
+                            <button class="btn btn-secondary" onclick="goBackToList()">
+                                <span>←</span> 返回列表
+                            </button>
+                            <button class="btn btn-primary" onclick="editCurrentAccount()">
+                                <span>✏️</span> 编辑账户
+                            </button>
+                            <button class="btn btn-secondary" id="viewShopBtn" onclick="viewRelatedShop()">
+                                <span>🏪</span> 查看店铺
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 关联店铺信息 -->
+                    <div id="relatedShopSection" class="related-section u-display-none">
+                        <h3>📦 关联店铺信息</h3>
+                        <div class="related-card" id="relatedShopCard">
+                            <div class="related-logo">
+                                <img id="relatedShopLogo" src="" alt="店铺Logo" class="u-display-none">
+                                <svg id="relatedShopLogoPlaceholder" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                    <polyline points="9 22 9 12 15 12 15 22"/>
+                                </svg>
+                            </div>
+                            <div class="related-info">
+                                <h4 id="relatedShopName">-</h4>
+                                <p id="relatedShopContact">-</p>
+                            </div>
+                            <div class="related-action">
+                                <button class="btn btn-primary" onclick="goToShopDetail()">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 错误状态 -->
+                <div id="errorState" class="u-display-none-center-pad60">
+                    <div class="u-text-48-mb16">❌</div>
+                    <h3 class="u-mb-8">加载失败</h3>
+                    <p id="errorMessage" class="u-text-secondary-mb20">-</p>
+                    <button class="btn btn-primary" onclick="loadAccountDetail()">重试</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 页面状态
+        let viewAccountPageState = {
+            accountId: null,
+            accountData: null,
+            merchantId: null
+        };
+
+        // 初始化页面
+        function initViewAccountPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 获取 URL 参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const accountId = urlParams.get('id');
+
+            if (!accountId) {
+                showError('缺少账户ID参数');
+                return;
+            }
+
+            viewAccountPageState.accountId = parseInt(accountId);
+            loadAccountDetail();
+        }
+
+        // 加载账户详情
+        async function loadAccountDetail() {
+            const loadingState = document.getElementById('loadingState');
+            const accountDetail = document.getElementById('accountDetail');
+            const errorState = document.getElementById('errorState');
+
+            showElementAs(loadingState, 'block');
+            hideElement(accountDetail);
+            hideElement(errorState);
+
+            try {
+                const result = await getMerchantAccountDetailAPI(viewAccountPageState.accountId);
+
+                if (!result.success) {
+                    throw new Error(result.message || '账户不存在');
+                }
+
+                const account = result.data;
+                viewAccountPageState.accountData = account;
+                viewAccountPageState.merchantId = account.merchantId;
+
+                // 填充详情
+                renderAccountDetail(account);
+
+                hideElement(loadingState);
+                showElementAs(accountDetail, 'block');
+            } catch (error) {
+                hideElement(loadingState);
+                showElementAs(errorState, 'block');
+                document.getElementById('errorMessage').textContent = error.message;
+            }
+        }
+
+        // 渲染账户详情
+        function renderAccountDetail(account) {
+            // 头像
+            const avatarImg = document.getElementById('detailAvatar');
+            const avatarPlaceholder = document.getElementById('detailAvatarPlaceholder');
+            if (account.avatar) {
+                avatarImg.src = account.avatar;
+                showElementAs(avatarImg, 'block');
+                hideElement(avatarPlaceholder);
+            } else {
+                hideElement(avatarImg);
+                showElementAs(avatarPlaceholder, 'block');
+            }
+
+            // 基本信息
+            document.getElementById('detailId').textContent = account.id || '-';
+            document.getElementById('detailMerchantId').textContent = account.merchantId || '-';
+            document.getElementById('detailUsername').textContent = account.username || '-';
+            document.getElementById('detailEmail').textContent = account.email || '-';
+
+            // 状态
+            const statusEl = document.getElementById('detailStatus');
+            if (account.status === 'active') {
+                statusEl.textContent = '正常';
+                statusEl.classList.add('is-active');
+                statusEl.classList.remove('is-inactive');
+            } else {
+                statusEl.textContent = '禁用';
+                statusEl.classList.add('is-inactive');
+                statusEl.classList.remove('is-active');
+            }
+
+            // 时间
+            document.getElementById('detailCreatedAt').textContent = formatDate(account.createdAt);
+            document.getElementById('detailLastLogin').textContent = account.lastLoginAt ? formatDate(account.lastLoginAt) : '暂无记录';
+            document.getElementById('detailUpdatedAt').textContent = formatDate(account.updatedAt);
+        }
+
+        // 显示错误状态
+        function showError(message) {
+            const errorState = document.getElementById('errorState');
+            hideElement(document.getElementById('loadingState'));
+            hideElement(document.getElementById('accountDetail'));
+            showElementAs(errorState, 'block');
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // 返回列表
+        function goBackToList() {
+            window.location.href = 'merchant-account.html';
+        }
+
+        // 编辑当前账户
+        function editCurrentAccount() {
+            if (viewAccountPageState.accountId) {
+                window.location.href = `edit-account.html?id=${viewAccountPageState.accountId}`;
+            }
+        }
+
+        // 查看关联店铺
+        async function viewRelatedShop() {
+            if (!viewAccountPageState.merchantId) {
+                showToast('该账户没有关联的店铺信息', 'warning');
+                return;
+            }
+
+            window.location.href = `merchant-info.html?id=${viewAccountPageState.merchantId}&from=account`;
+        }
+
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initViewAccountPage();
+        });
+    </script>
+</body>
+</html>

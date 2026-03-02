@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑商户 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchants.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-merchants">
+                        <li>
+                            <a href="merchants.html" class="submenu-item active" data-page="merchants">
+                                商户列表
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="merchants.html" class="btn-back">
+                        <span>←</span> 返回
+                    </a>
+                    <h1>编辑商户</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 表单区域 -->
+            <section class="form-section">
+                <div class="form-card" id="formCard">
+                    <div class="form-card-header">
+                        <h2>编辑商户信息</h2>
+                        <p class="form-card-subtitle">修改商户基本信息</p>
+                    </div>
+                    <form id="merchantForm" onsubmit="handleUpdateMerchant(event)">
+                        <input type="hidden" id="merchantId">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>商户名称 <span class="required">*</span></label>
+                                <input type="text" id="merchantName" required placeholder="请输入商户名称">
+                                <div class="field-error" id="merchantName-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>联系人 <span class="required">*</span></label>
+                                <input type="text" id="merchantContact" required placeholder="请输入联系人">
+                                <div class="field-error" id="merchantContact-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>联系电话 <span class="required">*</span></label>
+                                <input type="tel" id="merchantPhone" required placeholder="请输入联系电话">
+                                <div class="field-error" id="merchantPhone-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>邮箱 <span class="required">*</span></label>
+                                <input type="email" id="merchantEmail" required placeholder="请输入邮箱">
+                                <div class="field-error" id="merchantEmail-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>地址</label>
+                            <div class="address-selector">
+                                <div class="form-group">
+                                    <select id="merchantProvince" onchange="onProvinceChange('merchant')">
+                                        <option value="">-- 请选择省份 --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select id="merchantCity" onchange="onCityChange('merchant')" disabled>
+                                        <option value="">-- 请选择城市 --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select id="merchantDistrict" disabled>
+                                        <option value="">-- 请选择区县 --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group address-detail-row">
+                                <input type="text" id="merchantAddressDetail" placeholder="请输入详细地址（如街道、门牌号）">
+                            </div>
+                            <div class="field-error" id="merchantAddress-error"></div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>登录账号 <span class="required">*</span></label>
+                                <input type="text" id="merchantUsername" required placeholder="请输入登录账号">
+                                <div class="field-error" id="merchantUsername-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>状态</label>
+                                <select id="merchantStatus">
+                                    <option value="active">正常</option>
+                                    <option value="inactive">禁用</option>
+                                    <option value="banned">封禁</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <span class="field-icon">🔒</span>
+                                密码
+                            </label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="merchantPassword" placeholder="留空则不修改密码">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('merchantPassword')" aria-label="显示/隐藏密码">
+                                    <span class="password-toggle-icon">
+                                        <svg class="eye-icon eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon eye-closed u-display-none">
+                                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                            <line x1="1" y1="1" x2="23" y2="23"></line>
+                                        </svg>
+                                    </span>
+                                </button>
+                            </div>
+                            <small class="form-hint">留空则不修改密码</small>
+                            <div class="field-error" id="merchantPassword-error"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <a href="merchants.html" class="btn btn-secondary">取消</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span>💾</span> 保存更改
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="confirm-modal u-display-none">
+        <div class="confirm-modal-overlay" onclick="closeConfirmModal()"></div>
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-header">
+                <h3 id="confirmModalTitle">确认操作</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmModalMessage" class="u-whitespace-preline">确定要执行此操作吗？</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button class="btn btn-secondary" id="confirmModalCancel" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" id="confirmModalConfirm" onclick="handleConfirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/china-address-data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initAddressSelector('merchant');
+            initEditMerchantPage();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

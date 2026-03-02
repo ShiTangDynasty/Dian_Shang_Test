@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑用户 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item active">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <a href="merchants.html" class="nav-item">
+                    <span class="nav-icon">🏪</span>
+                    <span class="nav-text">商户管理</span>
+                </a>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="users.html" class="btn-back">
+                        <span>←</span> 返回
+                    </a>
+                    <h1>编辑用户</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 表单区域 -->
+            <section class="form-section">
+                <div class="form-card" id="formCard">
+                    <div class="form-card-header">
+                        <h2>编辑用户信息</h2>
+                        <p class="form-card-subtitle">修改用户基本信息</p>
+                    </div>
+                    <form id="userForm" onsubmit="handleUpdateUser(event)">
+                        <input type="hidden" id="userId">
+                        
+                        <!-- 头像上传区域 -->
+                        <div class="form-group avatar-group">
+                            <label>用户头像</label>
+                            <div class="avatar-upload-container">
+                                <div class="avatar-preview" id="avatarPreview">
+                                    <img id="avatarImage" src="" alt="头像预览" class="u-display-none">
+                                    <div class="avatar-placeholder" id="avatarPlaceholder">
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="avatar-upload-controls">
+                                    <label for="avatarInput" class="btn-avatar-upload">
+                                        <span>📷</span> 选择头像
+                                    </label>
+                                    <input type="file" id="avatarInput" accept="image/*" class="u-display-none" onchange="handleAvatarSelect(event)">
+                                    <button type="button" id="removeAvatarBtn" onclick="removeAvatar()" class="btn-avatar-remove u-display-none">
+                                        <span>🗑️</span> 移除
+                                    </button>
+                                </div>
+                                <small class="form-hint">支持 JPG、PNG 格式，大小不超过 2MB</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">👤</span>
+                                    用户名 <span class="required">*</span>
+                                    <span class="field-help" data-help="用户名长度不能超过26个字符，只能包含字母、数字和下划线。示例：user123">❓</span>
+                                </label>
+                                <input type="text" id="userUsername" required placeholder="请输入用户名" 
+                                       maxlength="26" aria-label="用户名">
+                                <div class="field-error" id="userUsername-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">📧</span>
+                                    邮箱 <span class="required">*</span>
+                                    <span class="field-help" data-help="请输入有效的邮箱地址。示例：user@example.com">❓</span>
+                                </label>
+                                <input type="email" id="userEmail" required placeholder="请输入邮箱"
+                                       aria-label="邮箱">
+                                <div class="field-error" id="userEmail-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">📱</span>
+                                    手机号
+                                    <span class="field-help" data-help="请输入11位中国大陆手机号。示例：13800138000">❓</span>
+                                </label>
+                                <input type="tel" id="userPhone" placeholder="请输入手机号"
+                                       aria-label="手机号">
+                                <div class="field-error" id="userPhone-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">⚡</span>
+                                    状态
+                                </label>
+                                <select id="userStatus">
+                                    <option value="active">正常</option>
+                                    <option value="inactive">禁用</option>
+                                    <option value="banned">封禁</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">👥</span>
+                                    性别
+                                </label>
+                                <select id="userGender">
+                                    <option value="unknown">未知</option>
+                                    <option value="male">男</option>
+                                    <option value="female">女</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">🔒</span>
+                                    密码
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="userPassword" placeholder="留空则不修改密码" 
+                                           oninput="updatePasswordStrength(this.value)">
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('userPassword')" aria-label="显示/隐藏密码">
+                                        <span class="password-toggle-icon">
+                                            <svg class="eye-icon eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon eye-closed u-display-none">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </div>
+                                <!-- 密码强度指示器 -->
+                                <div id="passwordStrengthIndicator" class="password-strength-indicator u-display-none">
+                                    <div class="password-strength-bar">
+                                        <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                                    </div>
+                                    <div class="password-strength-text" id="passwordStrengthText"></div>
+                                    <div class="password-strength-suggestions" id="passwordStrengthSuggestions"></div>
+                                </div>
+                                <div class="field-error" id="userPassword-error"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <span class="field-icon">🔒</span>
+                                    确认密码
+                                </label>
+                                <div class="password-input-wrapper">
+                                    <input type="password" id="userPasswordConfirm" placeholder="请再次输入密码" 
+                                           oninput="validatePasswordConfirm()">
+                                    <button type="button" class="password-toggle" onclick="togglePasswordVisibility('userPasswordConfirm')" aria-label="显示/隐藏密码">
+                                        <span class="password-toggle-icon">
+                                            <svg class="eye-icon eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon eye-closed u-display-none">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                                            </svg>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="field-error" id="userPasswordConfirm-error"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <a href="users.html" class="btn btn-secondary">取消</a>
+                            <button type="submit" class="btn btn-primary">
+                                <span>💾</span> 保存更改
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="confirm-modal u-display-none">
+        <div class="confirm-modal-overlay" onclick="closeConfirmModal()"></div>
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-header">
+                <h3 id="confirmModalTitle">确认操作</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmModalMessage" class="u-whitespace-preline">确定要执行此操作吗？</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button class="btn btn-secondary" id="confirmModalCancel" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" id="confirmModalConfirm" onclick="handleConfirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initEditUserPage();
+        });
+    </script>
+</body>
+</html>
+

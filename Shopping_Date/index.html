@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商家后台 - 首页</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>淘淘商家后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="orders.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">订单管理</span>
+                </a>
+                <a href="aftersales.html" class="nav-item">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-text">售后管理</span>
+                </a>
+                <a href="marketing.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">营销与数据</span>
+                </a>
+                <a href="finance.html" class="nav-item">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">资金结算</span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">消息中心</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">店铺设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>商家概览</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">商家：测试店铺</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <!-- 核心数据概览 -->
+            <section class="dashboard-section">
+                <h2 class="section-title">核心数据概览</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #4CAF50;">📦</div>
+                        <div class="stat-info">
+                            <div class="stat-label">今日订单数</div>
+                            <div class="stat-value" id="todayOrders">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #2196F3;">💰</div>
+                        <div class="stat-info">
+                            <div class="stat-label">今日成交额</div>
+                            <div class="stat-value" id="todayRevenue">¥0.00</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #FF9800;">🚚</div>
+                        <div class="stat-info">
+                            <div class="stat-label">待发货订单</div>
+                            <div class="stat-value" id="pendingShipments">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #F44336;">⚠️</div>
+                        <div class="stat-info">
+                            <div class="stat-label">售后待处理</div>
+                            <div class="stat-value" id="pendingAftersales">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 待办事项 -->
+            <section class="dashboard-section">
+                <h2 class="section-title">待办事项</h2>
+                <div class="todo-grid">
+                    <div class="todo-card">
+                        <h3>待发货订单</h3>
+                        <div class="todo-list" id="pendingOrdersList">
+                            <!-- 待发货订单列表 -->
+                        </div>
+                        <a href="orders.html?status=pending_shipment" class="todo-link">查看全部 →</a>
+                    </div>
+                    <div class="todo-card">
+                        <h3>待处理退款</h3>
+                        <div class="todo-list" id="pendingRefundsList">
+                            <!-- 待处理退款列表 -->
+                        </div>
+                        <a href="aftersales.html?status=pending" class="todo-link">查看全部 →</a>
+                    </div>
+                    <div class="todo-card">
+                        <h3>库存预警商品</h3>
+                        <div class="todo-list" id="lowStockList">
+                            <!-- 库存预警商品列表 -->
+                        </div>
+                        <a href="products.html?filter=low_stock" class="todo-link">查看全部 →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 快捷入口 -->
+            <section class="dashboard-section">
+                <h2 class="section-title">快捷入口</h2>
+                <div class="quick-actions">
+                    <a href="products.html?action=add" class="quick-action-btn">
+                        <span class="action-icon">➕</span>
+                        <span class="action-text">发布商品</span>
+                    </a>
+                    <a href="orders.html" class="quick-action-btn">
+                        <span class="action-icon">📋</span>
+                        <span class="action-text">查看订单</span>
+                    </a>
+                    <a href="products.html" class="quick-action-btn">
+                        <span class="action-icon">📦</span>
+                        <span class="action-text">商品管理</span>
+                    </a>
+                    <a href="marketing.html" class="quick-action-btn">
+                        <span class="action-icon">📊</span>
+                        <span class="action-text">数据分析</span>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/sidebar-dropdown.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 检查登录状态并初始化首页数据
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!checkMerchantLogin()) return;
+            initDashboard();
+        });
+    </script>
+</body>
+</html>
+
+

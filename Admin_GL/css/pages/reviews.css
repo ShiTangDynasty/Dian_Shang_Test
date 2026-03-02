@@ -1,0 +1,238 @@
+/* Extracted from reviews.html */
+
+.review-stats-bar {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+            background: #fff;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .review-stat-item {
+            flex: 1;
+            text-align: center;
+            padding: var(--space-3);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius-lg);
+            color: #fff;
+        }
+        .review-stat-item.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .review-stat-item.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .review-stat-item.info {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .review-stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .review-stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .filter-bar {
+            display: flex;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+            flex-wrap: wrap;
+        }
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
+        .filter-bar input {
+            flex: 1;
+            min-width: 200px;
+        }
+        .review-list {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        .review-card {
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--gray-100);
+            transition: background 0.2s;
+        }
+        .review-card:hover {
+            background: var(--gray-50);
+        }
+        .review-card:last-child {
+            border-bottom: none;
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-3);
+        }
+        .review-product {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        .product-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            background: var(--gray-200);
+            object-fit: cover;
+        }
+        .product-info {
+            flex: 1;
+        }
+        .product-name {
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 2px;
+        }
+        .product-meta {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+        .review-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+        .review-content-box {
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            margin-bottom: var(--space-3);
+        }
+        .review-user-row {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-2);
+        }
+        .review-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .review-username {
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        .review-rating {
+            color: #fbbf24;
+            font-size: 14px;
+            margin-left: auto;
+        }
+        .review-text {
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+        .review-images {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+        .review-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .review-thumb:hover {
+            transform: scale(1.05);
+        }
+        .review-reply-box {
+            background: #fff;
+            border: 1px solid var(--primary-color);
+            border-radius: var(--radius-md);
+            padding: var(--space-3);
+            margin-top: var(--space-3);
+        }
+        .review-reply-label {
+            color: var(--primary-color);
+            font-weight: 500;
+            font-size: 13px;
+            margin-bottom: var(--space-2);
+        }
+        .review-reply-text {
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+        .reply-form {
+            margin-top: var(--space-3);
+            display: flex;
+            gap: var(--space-2);
+        }
+        .reply-form input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.show {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-badge.hide {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-4);
+        }
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-300);
+            background: #fff;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pagination span {
+            padding: 8px 12px;
+            color: var(--gray-600);
+        }
+        .empty-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-500);
+        }
+        .empty-data-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+        }

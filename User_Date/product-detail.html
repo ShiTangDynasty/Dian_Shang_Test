@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 - 淘淘购物</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div class="logo" onclick="window.location.href='index.html'">
+                    <h1>淘淘购物</h1>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索商品..." onkeyup="handleSearchInput(event)">
+                    <button onclick="performSearch()">搜索</button>
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info" id="userInfo">
+                        <a href="login.html" class="login-link">登录</a>
+                        <span>|</span>
+                        <a href="register.html" class="register-link">注册</a>
+                    </div>
+                    <a href="cart.html" class="cart-link">
+                        <span>购物车</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 商品详情内容 -->
+    <section class="product-detail-section">
+        <div class="container">
+            <!-- 面包屑导航 -->
+            <div class="detail-breadcrumb">
+                <button class="detail-back" onclick="goBack()">
+                    <span class="detail-back-icon">←</span>
+                    <span>返回</span>
+                </button>
+                <div class="breadcrumb-nav">
+                    <a href="index.html" class="breadcrumb-link">首页</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current" id="detailProductNamePath">商品详情</span>
+                </div>
+            </div>
+
+            <!-- 商品主信息卡片 -->
+            <div class="product-detail-card">
+                <div class="product-detail-container">
+                    <!-- 商品图片区域 -->
+                    <div class="product-images-wrapper">
+                        <div class="main-image-container">
+                            <div class="image-badge">主图</div>
+                            <div class="main-image">
+                                <img id="mainProductImage" src="" alt="商品主图">
+                            </div>
+                        </div>
+                        <div class="thumbnail-images" id="thumbnailImages">
+                            <!-- 缩略图将通过JS动态生成 -->
+                        </div>
+                    </div>
+
+                    <!-- 商品信息区域 -->
+                    <div class="product-info-wrapper">
+                        <!-- 商品标题和标签 -->
+                        <div class="product-header">
+                            <h1 class="product-title" id="productTitle"></h1>
+                            <div class="product-subtitle" id="productSubtitle"></div>
+                            <div class="product-tags" id="productTags">
+                                <!-- 商品标签将通过JS动态生成 -->
+                            </div>
+                        </div>
+
+                        <!-- 价格和评分信息（合并） -->
+                        <div class="product-price-rating-section">
+                            <div class="price-block">
+                                <div class="price-main">
+                                    <span class="price-symbol">¥</span>
+                                    <span class="price" id="productPrice"></span>
+                                </div>
+                                <div class="price-secondary" id="originalPriceRow" style="display: none;">
+                                    <span class="original-price-label">原价</span>
+                                    <span class="original-price" id="productOriginalPrice"></span>
+                                    <span class="discount-badge" id="discountInfo"></span>
+                                </div>
+                            </div>
+                            <div class="rating-block">
+                                <div class="rating-info">
+                                    <span class="rating-value" id="productRating">0</span>
+                                    <div class="rating-stars-display" id="productRatingStars"></div>
+                                </div>
+                                <div class="rating-meta">
+                                    <span class="rating-text">好评率 <span id="ratingPercent">0</span>%</span>
+                                    <span class="rating-divider">|</span>
+                                    <span class="rating-count"><span id="productReviews">0</span>条评价</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 商品统计信息（库存、销量） -->
+                        <div class="product-stats-section">
+                            <div class="stat-row">
+                                <span class="stat-label">库存：</span>
+                                <span class="stat-value stock-value" id="productStock"></span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">销量：</span>
+                                <span class="stat-value sales-value" id="productSales"></span>
+                            </div>
+                        </div>
+
+                        <!-- 规格选择和数量（合并卡片） -->
+                        <div class="product-select-section">
+                            <!-- 商品规格选择 -->
+                            <div class="select-group">
+                                <div class="select-group-label">选择规格</div>
+                                <div class="spec-section">
+                                    <div class="spec-group" id="specGroups">
+                                        <!-- 规格选项将通过JS动态生成 -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 购买数量 -->
+                            <div class="select-group">
+                                <div class="select-group-label">购买数量</div>
+                                <div class="quantity-section">
+                                    <button class="quantity-btn quantity-decrease" onclick="decreaseQuantity()" aria-label="减少数量">
+                                        <span class="quantity-btn-symbol">−</span>
+                                    </button>
+                                    <div class="quantity-input-wrapper">
+                                        <input type="number" id="quantityInput" value="1" min="1" max="999" onchange="validateQuantity()" class="quantity-input">
+                                    </div>
+                                    <button class="quantity-btn quantity-increase" onclick="increaseQuantity()" aria-label="增加数量">
+                                        <span class="quantity-btn-symbol">+</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="action-buttons-wrapper">
+                            <button class="btn btn-cart" onclick="addToCart()">
+                                <span class="btn-icon">🛒</span>
+                                <span>加入购物车</span>
+                            </button>
+                            <button class="btn btn-buy" onclick="buyNow()">
+                                <span class="btn-icon">⚡</span>
+                                <span>立即购买</span>
+                            </button>
+                        </div>
+
+                        <!-- 配送和服务信息（合并） -->
+                        <div class="product-service-section">
+                            <div class="service-row">
+                                <span class="service-label">配送：</span>
+                                <span class="service-value">全国包邮 · 1-3个工作日 · 免运费</span>
+                            </div>
+                            <div class="service-row">
+                                <span class="service-label">服务：</span>
+                                <span class="service-value">7天无理由退货 · 正品保证 · 极速发货 · 售后无忧</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商品详情描述 -->
+            <div class="product-description-card">
+                <div class="section-header">
+                    <div class="section-icon">📋</div>
+                    <h3 class="section-title">商品详情</h3>
+                </div>
+                <div class="description-content" id="productDescription">
+                    <!-- 商品描述将通过JS动态加载 -->
+                </div>
+            </div>
+
+            <!-- 用户评价 -->
+            <div class="product-reviews-card">
+                <div class="section-header">
+                    <div class="section-icon">💬</div>
+                    <h3 class="section-title">用户评价</h3>
+                </div>
+                <div class="review-summary-card">
+                    <div class="review-rating-display">
+                        <div class="rating-score-wrapper">
+                            <span class="rating-score" id="averageRating">0</span>
+                            <span class="rating-score-label">分</span>
+                        </div>
+                        <div class="rating-stars" id="ratingStars"></div>
+                    </div>
+                    <div class="review-count-display">
+                        <span class="review-count-label">共</span>
+                        <span class="review-count-value" id="totalReviews">0</span>
+                        <span class="review-count-label">条评价</span>
+                    </div>
+                </div>
+                <div class="reviews-list" id="reviewsList">
+                    <!-- 评价列表将通过JS动态生成 -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 淘淘购物. 版权所有</p>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/header-nav.js"></script>
+    <script src="js/layout/dom-bindings.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 页面加载时初始化商品详情
+        window.addEventListener('DOMContentLoaded', function() {
+            initProductDetail();
+        });
+    </script>
+</body>
+</html>
+
+

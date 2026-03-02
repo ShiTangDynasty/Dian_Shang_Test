@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>售后管理 - 商家后台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>淘淘商家后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="orders.html" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span class="nav-text">订单管理</span>
+                </a>
+                <a href="aftersales.html" class="nav-item active">
+                    <span class="nav-icon">🔄</span>
+                    <span class="nav-text">售后管理</span>
+                </a>
+                <a href="marketing.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">营销与数据</span>
+                </a>
+                <a href="finance.html" class="nav-item">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-text">资金结算</span>
+                </a>
+                <a href="messages.html" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">消息中心</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">店铺设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>售后管理</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">商家：测试店铺</span>
+                    <button class="btn-logout" onclick="logout()">退出</button>
+                </div>
+            </header>
+
+            <!-- 搜索和筛选 -->
+            <section class="filter-section">
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>售后类型：</label>
+                        <select id="aftersaleTypeFilter" onchange="applyAftersaleFilters()">
+                            <option value="">全部</option>
+                            <option value="refund">退款</option>
+                            <option value="return_refund">退货退款</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>状态筛选：</label>
+                        <select id="aftersaleStatusFilter" onchange="applyAftersaleFilters()">
+                            <option value="">全部</option>
+                            <option value="pending">待处理</option>
+                            <option value="approved">已同意</option>
+                            <option value="rejected">已拒绝</option>
+                            <option value="completed">已完成</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 售后列表 -->
+            <section class="content-section">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>售后单号</th>
+                                <th>订单号</th>
+                                <th>用户信息</th>
+                                <th>售后类型</th>
+                                <th>售后原因</th>
+                                <th>申请金额</th>
+                                <th>状态</th>
+                                <th>申请时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="aftersalesTableBody">
+                            <!-- 售后列表将通过JS动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="aftersalePagination">
+                    <!-- 分页控件将通过JS动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 售后详情弹窗 -->
+    <div class="modal" id="aftersaleDetailModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>售后详情</h2>
+                <span class="modal-close" onclick="closeAftersaleDetailModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="aftersaleDetailContent">
+                    <!-- 售后详情内容将通过JS动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer" id="aftersaleModalFooter">
+                <!-- 操作按钮将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/sidebar-dropdown.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!checkMerchantLogin()) return;
+            initAftersalesPage();
+        });
+    </script>
+</body>
+</html>
+
+

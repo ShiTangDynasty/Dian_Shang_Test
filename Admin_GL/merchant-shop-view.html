@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店铺详情 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/merchant-shop-view.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item active" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="merchant-info.html" class="back-link">返回列表</a>
+                    <h1>店铺详情</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 详情内容 -->
+            <div class="shop-detail-page" id="detailContainer">
+                <!-- 加载状态 -->
+                <div class="loading-state" id="loadingState">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">正在加载店铺信息...</p>
+                </div>
+
+                <!-- 空状态 -->
+                <div id="emptyState" class="empty-state u-display-none">
+                    <div class="empty-state-icon">🏪</div>
+                    <h3>店铺不存在</h3>
+                    <p>该店铺可能已被删除或ID无效</p>
+                    <a href="merchant-info.html" class="btn btn-primary">返回列表</a>
+                </div>
+
+                <!-- 详情内容（加载成功后显示） -->
+                <div id="detailContent" class="detail-content u-display-none">
+                    <!-- Hero 头部区域 -->
+                    <div class="shop-hero">
+                        <div class="shop-actions">
+                            <a href="#" id="editLink" class="btn-action">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                </svg>
+                                编辑店铺
+                            </a>
+                        </div>
+                        <div class="hero-content">
+                            <div class="logo-container">
+                                <div class="logo-ring"></div>
+                                <img id="viewLogo" class="shop-logo" src="" alt="店铺Logo"
+                                    onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22140%22 height=%22140%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%23%23666%22 stroke-width=%221%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2210%22/%3E%3Cpath d=%22M8 14s1.5 2 4 2 4-2 4-2%22/%3E%3Cline x1=%229%22 y1=%229%22 x2=%229.01%22 y2=%229%22/%3E%3Cline x1=%2215%22 y1=%229%22 x2=%2215.01%22 y2=%229%22/%3E%3C/svg%3E'">
+                            </div>
+                            <div class="shop-info">
+                                <h2 class="shop-name" id="viewShopName">
+                                    店铺名称
+                                    <span class="shop-badge">🏪 官方店铺</span>
+                                </h2>
+                                <div class="rating-display">
+                                    <span class="stars" id="viewRatingStars">★★★★★</span>
+                                    <span class="rating-number" id="viewRating">0.00</span>
+                                </div>
+                                <div class="hero-stats">
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="viewFollowers">0</span>
+                                        <span class="stat-label">👥 粉丝数量</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="viewId">#0</span>
+                                        <span class="stat-label">🆔 店铺ID</span>
+                                    </div>
+                                </div>
+                                <div class="shop-description" id="viewDescription">
+                                    暂无店铺描述
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 内容网格 -->
+                    <div class="content-grid">
+                        <!-- 基本信息卡片 -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="card-icon">📋</span>
+                                    店铺信息
+                                </h3>
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">🏷️</span>
+                                        店铺名称
+                                    </label>
+                                    <span class="info-value" id="viewShopName2">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">⭐</span>
+                                        店铺评分
+                                    </label>
+                                    <span class="info-value" id="viewRating2">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">👥</span>
+                                        粉丝数量
+                                    </label>
+                                    <span class="info-value" id="viewFollowers2">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">🆔</span>
+                                        店铺ID
+                                    </label>
+                                    <span class="info-value" id="viewId2">-</span>
+                                </div>
+                                <div class="info-item full-width">
+                                    <label class="info-label">
+                                        <span class="icon">📝</span>
+                                        店铺描述
+                                    </label>
+                                    <span class="info-value" id="viewDescription2">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 联系方式卡片 -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="card-icon">📞</span>
+                                    联系方式
+                                </h3>
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">👤</span>
+                                        联系人
+                                    </label>
+                                    <span class="info-value" id="viewContactName">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">📱</span>
+                                        联系电话
+                                    </label>
+                                    <span class="info-value" id="viewContactPhone">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">📧</span>
+                                        联系人邮箱
+                                    </label>
+                                    <span class="info-value" id="viewContactEmail">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label class="info-label">
+                                        <span class="icon">🏢</span>
+                                        店铺电话
+                                    </label>
+                                    <span class="info-value" id="viewPhone">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 地址信息卡片 -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="card-icon">📍</span>
+                                    地址信息
+                                </h3>
+                            </div>
+                            <div class="info-grid">
+                                <div class="info-item full-width">
+                                    <label class="info-label">
+                                        <span class="icon">🗺️</span>
+                                        店铺地址
+                                    </label>
+                                    <div class="address-display">
+                                        <span class="address-icon">🏪</span>
+                                        <span class="address-text" id="viewAddress">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 关联账户卡片 -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="card-icon">👤</span>
+                                    关联账户
+                                </h3>
+                            </div>
+                            <div class="related-account-content" id="relatedAccountContent">
+                                <div class="loading-inline">加载中...</div>
+                            </div>
+                        </div>
+
+                        <!-- 操作记录卡片 -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <span class="card-icon">📜</span>
+                                    操作记录
+                                </h3>
+                            </div>
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <span class="timeline-date">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span id="timelineCreated">-</span>
+                                        </span>
+                                        <p>🏪 店铺创建</p>
+                                    </div>
+                                </div>
+                                <div id="timelineUpdatedItem" class="timeline-item u-display-none">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <span class="timeline-date">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                            </svg>
+                                            <span id="timelineUpdated">-</span>
+                                        </span>
+                                        <p>✏️ 最后更新</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 当前页面状态
+        let pageState = {
+            shopId: null,
+            accountId: null,
+            shop: null,
+            account: null,
+            isLoading: false
+        };
+
+        // 初始化页面
+        function initPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 检查URL参数
+            checkUrlParams();
+        }
+
+        // 检查URL参数
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shopId = urlParams.get('id');
+            const accountId = urlParams.get('accountId');
+
+            if (shopId && !isNaN(parseInt(shopId))) {
+                pageState.shopId = parseInt(shopId);
+                pageState.accountId = accountId ? parseInt(accountId) : null;
+                loadShopDetail();
+            } else {
+                showEmptyState();
+            }
+        }
+
+        // 加载店铺详情
+        async function loadShopDetail() {
+            if (pageState.isLoading) return;
+            pageState.isLoading = true;
+
+            showLoadingState();
+
+            try {
+                let result;
+                if (pageState.shopId) {
+                    result = await getMerchantShopDetailAPI(pageState.shopId);
+                }
+
+                if (result && result.success && result.data) {
+                    pageState.shop = result.data;
+                    pageState.accountId = pageState.accountId || result.data.accountId;
+                    renderShopDetail();
+                    loadRelatedAccount();
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('加载店铺详情错误:', error);
+                showEmptyState();
+                showToast('加载失败：' + error.message, 'error');
+            } finally {
+                pageState.isLoading = false;
+            }
+        }
+
+        // 渲染店铺详情
+        function renderShopDetail() {
+            const shop = pageState.shop;
+
+            // 更新编辑链接
+            document.getElementById('editLink').href = `merchant-shop-edit.html?id=${shop.id}${pageState.accountId ? '&accountId=' + pageState.accountId : ''}`;
+
+            // Logo
+            const logoImg = document.getElementById('viewLogo');
+            if (shop.logo) {
+                logoImg.src = shop.logo;
+            }
+
+            // 基本信息
+            document.getElementById('viewShopName').innerHTML = `
+                ${escapeHtml(shop.shopName || '未命名店铺')}
+                <span class="shop-badge">🏪 官方店铺</span>
+            `;
+            document.getElementById('viewShopName2').textContent = shop.shopName || '-';
+
+            // 评分
+            const rating = parseFloat(shop.rating) || 0;
+            document.getElementById('viewRating').textContent = rating.toFixed(2);
+            document.getElementById('viewRating2').textContent = rating.toFixed(2) + ' 分';
+            document.getElementById('viewRatingStars').innerHTML = getStarsHtml(rating);
+
+            // 粉丝
+            const followers = shop.followersCount || 0;
+            document.getElementById('viewFollowers').textContent = formatNumber(followers);
+            document.getElementById('viewFollowers2').textContent = formatNumber(followers) + ' 人';
+
+            // ID
+            document.getElementById('viewId').textContent = '#' + shop.id;
+            document.getElementById('viewId2').textContent = '#' + shop.id;
+
+            // 描述
+            const description = shop.description || '暂无店铺描述';
+            document.getElementById('viewDescription').textContent = description;
+            document.getElementById('viewDescription2').textContent = description;
+
+            // 联系方式
+            document.getElementById('viewContactName').textContent = shop.contactName || '-';
+            document.getElementById('viewContactPhone').textContent = shop.contactPhone || '-';
+            document.getElementById('viewContactEmail').textContent = shop.contactEmail || '-';
+            document.getElementById('viewPhone').textContent = shop.phone || '-';
+
+            // 地址（后端返回的是嵌套对象 address）
+            const address = shop.address || {};
+            const addressParts = [
+                address.province,
+                address.city,
+                address.district,
+                address.detail
+            ].filter(Boolean);
+            document.getElementById('viewAddress').textContent = addressParts.join(' ') || '暂无地址信息';
+
+            // 时间线
+            document.getElementById('timelineCreated').textContent = formatDate(shop.createdAt);
+            if (shop.updatedAt && shop.updatedAt !== shop.createdAt) {
+                showElementAs(document.getElementById('timelineUpdatedItem'), 'block');
+                document.getElementById('timelineUpdated').textContent = formatDate(shop.updatedAt);
+            }
+
+            // 显示内容
+            hideElement(document.getElementById('loadingState'));
+            showElementAs(document.getElementById('detailContent'), 'block');
+        }
+
+        // 获取星级HTML（精确显示半星）
+        function getStarsHtml(rating) {
+            // 限制评分范围 0-5
+            const clampedRating = Math.max(0, Math.min(5, parseFloat(rating) || 0));
+
+            // 计算实心星数量（每颗代表1分）
+            const fullStars = Math.floor(clampedRating);
+
+            // 计算小数部分是否达到半星标准（0.5分及以上显示半星）
+            const decimalPart = clampedRating % 1;
+            const showHalfStar = decimalPart >= 0.5;
+
+            // 空心星数量
+            const emptyStars = 5 - fullStars - (showHalfStar ? 1 : 0);
+
+            let html = '';
+            // 添加实心星星
+            for (let i = 0; i < fullStars; i++) {
+                html += '<span class="star filled">★</span>';
+            }
+            // 添加半星
+            if (showHalfStar) {
+                html += '<span class="star half" title="' + decimalPart.toFixed(2) + '分">★</span>';
+            }
+            // 添加空心星星
+            for (let i = 0; i < emptyStars; i++) {
+                html += '<span class="star empty">☆</span>';
+            }
+            return html;
+        }
+
+        // 格式化数字
+        function formatNumber(num) {
+            if (num >= 10000) {
+                return (num / 10000).toFixed(1) + '万';
+            }
+            return num.toLocaleString();
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 加载关联账户信息
+        async function loadRelatedAccount() {
+            const container = document.getElementById('relatedAccountContent');
+
+            if (!pageState.accountId) {
+                container.innerHTML = '<div class="info-item"><span class="info-value empty">暂无关联账户</span></div>';
+                return;
+            }
+
+            try {
+                const result = await getMerchantAccountDetailAPI(pageState.accountId);
+
+                if (result.success && result.data) {
+                    pageState.account = result.data;
+                    renderRelatedAccount();
+                } else {
+                    container.innerHTML = '<div class="info-item"><span class="info-value empty">账户不存在</span></div>';
+                }
+            } catch (error) {
+                console.error('加载账户信息错误:', error);
+                container.innerHTML = '<div class="info-item"><span class="info-value empty">加载失败</span></div>';
+            }
+        }
+
+        // 渲染关联账户
+        function renderRelatedAccount() {
+            const account = pageState.account;
+            const container = document.getElementById('relatedAccountContent');
+
+            const statusClass = account.status === 'active' ? 'status-active' : 'status-disabled';
+            const statusText = account.status === 'active' ? '✅ 正常' : '❌ 禁用';
+
+            container.innerHTML = `
+                <div class="related-account-card">
+                    <img src="${account.avatar || 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2270%22 height=%2270%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%23%23666%22 stroke-width=%221%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2%22/%3E%3C/svg%3E'}"
+                         alt="头像"
+                         class="account-avatar"
+                         onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2270%22 height=%2270%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%23%23666%22 stroke-width=%221%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2%22/%3E%3C/svg%3E'">
+                    <div class="account-info">
+                        <h4>${account.username || '-'}</h4>
+                        <p class="account-email">${account.email || '-'}</p>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="account-actions">
+                        <a href="merchant-account-view.html?id=${account.id}&fromShop=true&shopId=${pageState.shopId}" class="btn-action u-primary-soft">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            查看
+                        </a>
+                        <a href="merchant-account-edit.html?id=${account.id}" class="btn-action">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                            </svg>
+                            编辑
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 显示加载状态
+        function showLoadingState() {
+            showElementAs(document.getElementById('loadingState'), 'flex');
+            hideElement(document.getElementById('emptyState'));
+            hideElement(document.getElementById('detailContent'));
+        }
+
+        // 显示空状态
+        function showEmptyState() {
+            hideElement(document.getElementById('loadingState'));
+            showElementAs(document.getElementById('emptyState'), 'block');
+            hideElement(document.getElementById('detailContent'));
+        }
+
+        // Toast 通知
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+                <span class="toast-content">${message}</span>
+                <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initPage();
+        });
+    </script>
+</body>
+</html>

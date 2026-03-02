@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商家入驻注册 - 淘淘购物后台</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-side">
+                <div>
+                    <div class="login-brand">
+                        <div class="login-brand-logo">淘</div>
+                        <div class="login-brand-text">
+                            <h2>淘淘购物商家中心</h2>
+                            <p>轻松管理商品、订单与资金结算</p>
+                        </div>
+                    </div>
+                    <div class="login-highlight">
+                        <div class="login-highlight-title">欢迎入驻淘淘购物</div>
+                        <div class="login-highlight-subtitle">
+                            完成注册后即可使用专属商家后台，实时掌握店铺经营情况，提升运营效率。
+                        </div>
+                        <ul class="login-highlights-list">
+                            <li>
+                                <span class="login-highlights-dot"></span>
+                                <span>可视化数据看板，订单与收入一目了然</span>
+                            </li>
+                            <li>
+                                <span class="login-highlights-dot"></span>
+                                <span>支持商品管理、库存预警、售后处理全流程</span>
+                            </li>
+                            <li>
+                                <span class="login-highlights-dot"></span>
+                                <span>安全稳定的结算体系，保障资金安全</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="login-side-footer">
+                    入驻即表示同意平台相关服务协议与隐私政策。
+                </div>
+            </div>
+            <div class="login-main">
+                <div class="login-header">
+                    <h1>商家入驻注册</h1>
+                    <p>请填写以下信息，我们会为你开通商家后台账号</p>
+                </div>
+                <form id="merchantRegisterForm" class="login-form">
+                    <div class="form-group">
+                        <label>商户名称</label>
+                        <input type="text" id="regMerchantName" placeholder="例如：淘淘优选旗舰店" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系人姓名</label>
+                        <input type="text" id="regContact" placeholder="请输入联系人姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话</label>
+                        <input type="tel" id="regPhone" placeholder="请输入常用手机号" required>
+                    </div>
+                    <div class="form-group">
+                        <label>联系邮箱</label>
+                        <input type="email" id="regEmail" placeholder="用于接收通知的邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label>登录账号</label>
+                        <input type="text" id="regUsername" placeholder="用于登录的账号（建议使用英文或数字）" required>
+                    </div>
+                    <div class="form-group">
+                        <label>登录密码</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="regPassword" placeholder="请输入密码（至少6位）" required oninput="checkPasswordStrength(this.value)">
+                            <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)" aria-label="显示/隐藏密码">
+                                <svg class="password-toggle-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path class="password-icon-eye" d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle class="password-icon-pupil" cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path class="password-icon-slash" d="M1 1L23 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="password-strength-bar">
+                                <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                            </div>
+                            <div class="password-strength-text" id="passwordStrengthText"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>确认密码</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="regConfirmPassword" placeholder="请再次输入密码" required>
+                            <button type="button" class="password-toggle" onclick="togglePassword('regConfirmPassword', this)" aria-label="显示/隐藏密码">
+                                <svg class="password-toggle-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path class="password-icon-eye" d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle class="password-icon-pupil" cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path class="password-icon-slash" d="M1 1L23 23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-message" id="merchantRegisterMessage"></div>
+                    <button type="button" class="btn btn-primary btn-block" onclick="handleMerchantRegister()">提交入驻申请</button>
+                    <div class="login-footer">
+                        <p>已有商家账号？<a href="login.html">立即登录</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/sidebar-dropdown.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+
+

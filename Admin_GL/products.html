@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品管理 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item active">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="sales.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">销量统计</span>
+                </a>
+                <a href="reviews.html" class="nav-item">
+                    <span class="nav-icon">⭐</span>
+                    <span class="nav-text">评价管理</span>
+                </a>
+                <!-- 分类管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="categories.html" class="nav-item" id="nav-categories">
+                        <span class="nav-icon">📁</span>
+                        <span class="nav-text">分类管理</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <a href="categories.html" id="backToCategoryBtn" class="btn-back u-display-none">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"/>
+                        </svg>
+                        返回分类
+                    </a>
+                    <h1>商品管理</h1>
+                </div>
+                <div class="header-right">
+                    <a href="product-form.html" class="btn btn-primary">+ 添加商品</a>
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 搜索和筛选 -->
+            <section class="filter-section">
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <input type="text" id="productSearch" placeholder="搜索商品名称..." onkeyup="handleProductSearch(event)">
+                        <button onclick="performProductSearch()">搜索</button>
+                    </div>
+                    <div class="filter-group">
+                        <label>商户筛选：</label>
+                        <select id="merchantFilter" onchange="applyProductFilters()">
+                            <option value="">全部商户</option>
+                            <!-- 商户选项将通过JS动态加载 -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>商品分类：</label>
+                        <select id="categoryFilter" onchange="applyProductFilters()">
+                            <option value="">全部分类</option>
+                            <!-- 分类选项将通过 API 动态加载 -->
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>商品状态：</label>
+                        <select id="statusFilter" onchange="applyProductFilters()">
+                            <option value="">全部状态</option>
+                            <option value="在售">在售</option>
+                            <option value="下架">下架</option>
+                            <option value="售罄">售罄</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 商品列表 -->
+            <section class="content-section">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>商品名称</th>
+                                <th>所属商户</th>
+                                <th>分类</th>
+                                <th>价格</th>
+                                <th>库存</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- 商品列表将通过JS动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="productPagination">
+                    <!-- 分页控件将通过JS动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="confirm-modal u-display-none">
+        <div class="confirm-modal-overlay" onclick="closeConfirmModal()"></div>
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-header">
+                <h3 id="confirmModalTitle">确认操作</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmModalMessage" class="u-whitespace-preline">确定要执行此操作吗？</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button class="btn btn-secondary" id="confirmModalCancel" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" id="confirmModalConfirm" onclick="handleConfirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 添加/编辑商品弹窗 -->
+    <div id="productModal" class="modal u-display-none">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="productModalTitle">添加商品</h2>
+                <span class="modal-close" onclick="closeProductModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-group">
+                        <label>商品名称 *</label>
+                        <input type="text" id="productName" required placeholder="请输入商品名称">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>所属商户 *</label>
+                            <select id="productMerchantId" required>
+                                <option value="">请选择商户</option>
+                                <!-- 商户选项将通过JS动态加载 -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>商品分类 *</label>
+                            <select id="productCategory" required>
+                                <option value="">请选择分类</option>
+                                <!-- 分类选项将通过 API 动态加载 -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>价格 *</label>
+                            <input type="number" id="productPrice" required min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>原价</label>
+                            <input type="number" id="productOriginalPrice" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label>库存 *</label>
+                            <input type="number" id="productStock" required min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>商品描述</label>
+                        <textarea id="productDescription" rows="4" placeholder="请输入商品描述"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>商品图片URL</label>
+                        <input type="text" id="productImage" placeholder="请输入图片URL（多个用逗号分隔）">
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="productStatus">
+                            <option value="在售">在售</option>
+                            <option value="下架">下架</option>
+                            <option value="售罄">售罄</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeProductModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveProduct()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 商品管理全局状态
+        let productState = {
+            currentPage: 1,
+            products: [],
+            filters: {
+                search: '',
+                merchant_id: '',
+                category: '',
+                status: ''
+            },
+            isLoading: false
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initProductsPage();
+        });
+    </script>
+</body>
+</html>
+

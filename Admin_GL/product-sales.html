@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品销售详情 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/product-sales.css">
+</head>
+<body>
+    <div class="admin-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><h2>管理员后台</h2></div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item"><span class="nav-icon">📊</span><span class="nav-text">首页概览</span></a>
+                <a href="users.html" class="nav-item"><span class="nav-icon">👥</span><span class="nav-text">用户管理</span></a>
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu"><span class="nav-icon">🏪</span><span class="nav-text">商户管理</span><span class="submenu-arrow">▼</span></a>
+                    <ul class="submenu">
+                        <li><a href="merchant-account.html" class="submenu-item">账户信息</a></li>
+                        <li><a href="merchant-info.html" class="submenu-item">店铺信息</a></li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item"><span class="nav-icon">📦</span><span class="nav-text">商品管理</span></a>
+                <a href="sales.html" class="nav-item active"><span class="nav-icon">📈</span><span class="nav-text">销量统计</span></a>
+                <a href="reviews.html" class="nav-item"><span class="nav-icon">⭐</span><span class="nav-text">评价管理</span></a>
+                <div class="nav-item-wrapper">
+                    <a href="categories.html" class="nav-item"><span class="nav-icon">📁</span><span class="nav-text">分类管理</span></a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>商品销售详情</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <div class="page-container">
+                <!-- 返回链接 -->
+                <a href="sales.html" class="back-link">
+                    <span>←</span> 返回销量统计
+                </a>
+
+                <!-- 商品信息 -->
+                <div class="product-info-card" id="productInfo">
+                    <div class="loading">加载商品信息...</div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-card-value" id="totalSales">-</div>
+                        <div class="stat-card-label">累计总销量</div>
+                    </div>
+                    <div class="stat-card month">
+                        <div class="stat-card-value" id="monthSales">-</div>
+                        <div class="stat-card-label">本月销量</div>
+                    </div>
+                    <div class="stat-card week">
+                        <div class="stat-card-value" id="weekSales">-</div>
+                        <div class="stat-card-label">本周销量</div>
+                    </div>
+                    <div class="stat-card today">
+                        <div class="stat-card-value" id="todaySales">-</div>
+                        <div class="stat-card-label">今日销量</div>
+                    </div>
+                </div>
+
+                <!-- 月度趋势图 -->
+                <div class="chart-section">
+                    <h3 class="section-title">📊 近12个月销量趋势</h3>
+                    <div class="sales-chart" id="salesChart">
+                        <div class="loading">加载趋势数据...</div>
+                    </div>
+                </div>
+
+                <!-- 销售明细 -->
+                <div class="chart-section">
+                    <h3 class="section-title">📋 销售明细</h3>
+                    <div class="filter-section">
+                        <label>日期筛选：</label>
+                        <input type="date" id="startDate">
+                        <span>至</span>
+                        <input type="date" id="endDate">
+                        <button class="btn btn-primary" onclick="filterSales()">查询</button>
+                        <button class="btn btn-secondary" onclick="resetFilter()">重置</button>
+                    </div>
+                    <div class="sales-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>销量</th>
+                                    <th>销售额</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody">
+                                <tr><td colspan="3" class="loading">加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // ===== 状态变量 =====
+        let productId = null;
+        let productData = null;
+        let salesData = null;
+
+        // ===== 工具函数 =====
+        function formatNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '0';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString('zh-CN');
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        // ===== 认证检查 =====
+        function checkAuth() {
+            const isLoggedIn = localStorage.getItem('adminLoggedIn');
+            if (!isLoggedIn) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // ===== 加载商品信息 =====
+        async function loadProductInfo() {
+            try {
+                const result = await getProductDetailAPI(productId);
+                if (result.success && result.data) {
+                    productData = result.data;
+                    renderProductInfo();
+                } else {
+                    document.getElementById('productInfo').innerHTML = '<div class="empty-data">商品不存在</div>';
+                }
+            } catch (error) {
+                console.error('加载商品信息失败:', error);
+                document.getElementById('productInfo').innerHTML = '<div class="empty-data">加载失败</div>';
+            }
+        }
+
+        function renderProductInfo() {
+            if (!productData) return;
+
+            const images = productData.images || [];
+            const mainImage = images.length > 0 ? images[0] : '';
+
+            let html = `
+                <img class="product-image" src="${mainImage || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"%3E%3Crect fill="%23e5e7eb" width="120" height="120"/%3E%3Ctext fill="%239ca3af" font-size="14" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3E暂无图片%3C/text%3E%3C/svg%3E'}" alt="${productData.name}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'120\\' height=\\'120\\' viewBox=\\'0 0 120 120\\'%3E%3Crect fill=\\'%23e5e7eb\\' width=\\'120\\' height=\\'120\\'/%3E%3Ctext fill=\\'%239ca3af\\' font-size=\\'14\\' x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dy=\\'.3em\\'%3E暂无图片%3C/text%3E%3C/svg%3E'">
+                <div class="product-info">
+                    <h2 class="product-name">${productData.name}</h2>
+                    <div class="product-meta">
+                        <span>💰 价格：¥${productData.price}</span>
+                        <span>📦 库存：${productData.stock}</span>
+                        <span>⭐ 评分：${productData.rating || 0}</span>
+                        <span>📝 评价数：${productData.reviews_count || 0}</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('productInfo').innerHTML = html;
+        }
+
+        // ===== 加载销量数据 =====
+        async function loadSalesData() {
+            try {
+                const result = await getProductSalesAPI(productId, 12);
+                if (result.success && result.data) {
+                    salesData = result.data;
+                    renderSalesStats();
+                    renderSalesChart();
+                }
+            } catch (error) {
+                console.error('加载销量数据失败:', error);
+            }
+        }
+
+        function renderSalesStats() {
+            if (!salesData) return;
+
+            document.getElementById('totalSales').textContent = formatNumber(salesData.total_sales || 0);
+            document.getElementById('monthSales').textContent = formatNumber(salesData.this_month?.sales || 0);
+            document.getElementById('weekSales').textContent = formatNumber(salesData.this_week?.sales || 0);
+            document.getElementById('todaySales').textContent = formatNumber(salesData.today?.sales || 0);
+        }
+
+        function renderSalesChart() {
+            const chartContainer = document.getElementById('salesChart');
+            if (!salesData) {
+                chartContainer.innerHTML = '<div class="empty-data">暂无销量数据</div>';
+                return;
+            }
+
+            // 生成近12个月的完整列表（包括没有数据的月份）
+            const now = new Date();
+            const monthMap = new Map();
+
+            // 将已有数据存入 Map
+            if (salesData.monthly && salesData.monthly.length > 0) {
+                salesData.monthly.forEach(item => {
+                    monthMap.set(item.month, item.sales || 0);
+                });
+            }
+
+            // 生成近12个月的完整列表
+            const last12Months = [];
+            for (let i = 11; i >= 0; i--) {
+                const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const yearMonth = date.toISOString().slice(0, 7); // YYYY-MM
+                last12Months.push({
+                    month: yearMonth,
+                    sales: monthMap.get(yearMonth) || 0
+                });
+            }
+
+            // 计算最大销量（确保不为0）
+            const salesValues = last12Months.map(m => m.sales);
+            const maxSales = Math.max(...salesValues, 1);
+
+            // 当前月份
+            const currentYearMonth = now.toISOString().slice(0, 7);
+
+            // 生成图表HTML
+            let html = '';
+            last12Months.forEach((item, index) => {
+                const height = (item.sales / maxSales) * 100;
+                const isCurrentMonth = item.month === currentYearMonth;
+                const monthLabel = item.month.substring(5); // MM
+                const salesLabel = item.sales > 0 ? formatNumber(item.sales) : '';
+
+                html += `<div class="chart-bar ${isCurrentMonth ? 'highlight' : ''}"
+                    data-height="${height}"
+                    data-month="${monthLabel}"
+                    title="${item.month}: ${item.sales}件">
+                    ${salesLabel ? `<span class="chart-label">${salesLabel}</span>` : ''}
+                </div>`;
+            });
+
+            chartContainer.innerHTML = html;
+            applyDataDrivenChartStyles(chartContainer);
+        }
+
+        function applyDataDrivenChartStyles(root) {
+            if (!root) return;
+            root.querySelectorAll('.chart-bar[data-height]').forEach(bar => {
+                const val = parseFloat(bar.getAttribute('data-height') || '0');
+                const safeVal = Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : 0;
+                bar.style.height = `${safeVal}%`;
+            });
+        }
+
+        // ===== 加载销售明细 =====
+        async function loadSalesDetails(startDate = null, endDate = null) {
+            const tbody = document.getElementById('salesTableBody');
+            tbody.innerHTML = '<tr><td colspan="3" class="loading">加载中...</td></tr>';
+
+            try {
+                // 使用新的每日销售明细 API
+                const result = await getProductDailySalesAPI(productId, startDate, endDate);
+
+                if (result.success && result.data && result.data.length > 0) {
+                    renderSalesDetails(result.data);
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" class="empty-data"><div class="empty-icon">📊</div>暂无销售明细数据</td></tr>';
+                }
+            } catch (error) {
+                console.error('加载销售明细失败:', error);
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-data">加载失败</td></tr>';
+            }
+        }
+
+        function renderSalesDetails(data) {
+            const tbody = document.getElementById('salesTableBody');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-data"><div class="empty-icon">📊</div>暂无销售明细</td></tr>';
+                return;
+            }
+
+            let html = '';
+            data.forEach(item => {
+                const dateStr = item.date ? formatDate(item.date) : '-';
+                const revenue = item.revenue ? parseFloat(item.revenue).toFixed(2) : '0.00';
+
+                html += `<tr>
+                    <td>${dateStr}</td>
+                    <td><strong>${formatNumber(item.sales || 0)}</strong></td>
+                    <td>¥${formatNumber(revenue)}</td>
+                </tr>`;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // ===== 筛选功能 =====
+        function filterSales() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            loadSalesDetails(startDate || null, endDate || null);
+        }
+
+        function resetFilter() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            loadSalesDetails(null, null);
+        }
+
+        // ===== 退出登录 =====
+        function handleAdminLogout() {
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            window.location.href = 'login.html';
+        }
+
+        // ===== 初始化 =====
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth()) return;
+
+            // 获取商品ID
+            const urlParams = new URLSearchParams(window.location.search);
+            productId = parseInt(urlParams.get('id'));
+
+            if (!productId) {
+                document.getElementById('productInfo').innerHTML = '<div class="empty-data">无效的商品ID</div>';
+                return;
+            }
+
+            // 设置管理员名称
+            const adminUsername = localStorage.getItem('adminUsername');
+            if (adminUsername) {
+                document.getElementById('adminName').textContent = adminUsername;
+            }
+
+            // 设置默认日期（本月1日到今天）
+            const now = new Date();
+            const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            document.getElementById('startDate').value = firstDayOfMonth.toISOString().split('T')[0];
+            document.getElementById('endDate').value = now.toISOString().split('T')[0];
+
+            // 加载数据
+            loadProductInfo();
+            loadSalesData();
+            loadSalesDetails(
+                document.getElementById('startDate').value || null,
+                document.getElementById('endDate').value || null
+            );
+
+            // 绑定日期筛选回车事件
+            document.getElementById('startDate').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterSales();
+            });
+            document.getElementById('endDate').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') filterSales();
+            });
+        });
+    </script>
+</body>
+</html>

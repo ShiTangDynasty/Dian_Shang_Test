@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商户店铺管理 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item active" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>商户店铺管理</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 商户列表容器 -->
+            <div class="merchant-list-container" id="merchantListContainer">
+                <div class="merchant-list-header">
+                    <h2>店铺信息列表</h2>
+                    <div class="list-actions">
+                        <a href="merchant-shop-add.html" class="btn btn-primary">+ 添加店铺</a>
+                    </div>
+                </div>
+
+                <!-- 工具栏 -->
+                <div class="u-panel-header">
+                    <div class="list-toolbar">
+                        <div class="list-search">
+                            <input type="text" id="shopSearchInput" placeholder="搜索店铺名称、联系人..." onkeyup="handleShopSearch(event)">
+                            <button class="btn btn-primary" onclick="searchShopList()">搜索</button>
+                        </div>
+                        <div class="list-filter">
+                            <label>状态：</label>
+                            <select id="shopStatusFilter" onchange="filterShopList()">
+                                <option value="">全部</option>
+                                <option value="active">正常</option>
+                                <option value="disabled">禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 商户店铺列表 -->
+                <div class="table-container u-pos-relative">
+                    <table class="data-table" id="shopTable">
+                        <thead>
+                            <tr>
+                                <th class="u-w-40">
+                                    <input type="checkbox" id="shopSelectAll" onchange="toggleSelectAllShops()">
+                                </th>
+                                <th class="u-w-60">ID</th>
+                                <th class="u-w-80">Logo</th>
+                                <th>店铺名称</th>
+                                <th>联系人</th>
+                                <th>联系电话</th>
+                                <th>店铺地址</th>
+                                <th class="u-w-180">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shopTableBody">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                    <div id="shopEmptyState" class="empty-state u-display-none">
+                        <div class="empty-state-icon">🏪</div>
+                        <h3>暂无商户店铺信息</h3>
+                        <p>请先添加商户或调整搜索条件</p>
+                    </div>
+                </div>
+
+                <!-- 批量操作栏 -->
+                <div id="shopBatchActions" class="batch-actions u-display-none">
+                    <span class="batch-info">已选择 <span id="selectedShopCount">0</span> 项</span>
+                    <button class="btn btn-danger batch-btn" onclick="batchDeleteShops()">
+                        <span>🗑️</span> 批量删除
+                    </button>
+                    <button class="btn btn-secondary batch-btn" onclick="clearShopSelection()">
+                        <span>✕</span> 取消选择
+                    </button>
+                </div>
+
+                <!-- 分页 -->
+                <div class="pagination" id="shopPagination">
+                    <!-- 分页控件将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 店铺详情弹窗 -->
+    <div id="shopViewModal" class="modal modal-large u-display-none">
+        <div class="modal-content u-maxw-700">
+            <div class="modal-header">
+                <h2>店铺详情</h2>
+                <button class="modal-close" onclick="closeShopViewModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-card">
+                    <!-- 基本信息 -->
+                    <div class="detail-section">
+                        <h3>基本信息</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>商户ID</label>
+                                <span id="viewShopId"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>店铺名称</label>
+                                <span id="viewShopName"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>店铺评分</label>
+                                <span id="viewShopRating"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>粉丝量</label>
+                                <span id="viewShopFollowers"></span>
+                            </div>
+                        </div>
+                        <div class="detail-item full-width">
+                            <label>店铺描述</label>
+                            <span id="viewShopDescription"></span>
+                        </div>
+                    </div>
+
+                    <!-- 联系方式 -->
+                    <div class="detail-section">
+                        <h3>联系方式</h3>
+                        <div class="detail-grid">
+                            <div class="detail-item">
+                                <label>联系人</label>
+                                <span id="viewShopContactName"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>联系电话</label>
+                                <span id="viewShopContactPhone"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>联系人邮箱</label>
+                                <span id="viewShopContactEmail"></span>
+                            </div>
+                            <div class="detail-item">
+                                <label>账户状态</label>
+                                <span id="viewShopStatus"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 店铺地址 -->
+                    <div class="detail-section">
+                        <h3>店铺地址</h3>
+                        <div class="detail-item full-width">
+                            <span id="viewShopAddress"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="switchToAccountInfoFromShop()">
+                    <span>👤</span> 查看账户信息
+                </button>
+                <button class="btn btn-primary" onclick="editShopFromView()">
+                    <span>✏️</span> 编辑
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 店铺编辑弹窗 -->
+    <div id="shopEditModal" class="modal modal-large u-display-none">
+        <div class="modal-content u-maxw-700">
+            <div class="modal-header">
+                <h2>编辑店铺信息</h2>
+                <button class="modal-close" onclick="closeShopEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="shopEditForm" onsubmit="handleSaveShop(event)">
+                    <input type="hidden" id="editShopId">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>店铺名称 <span class="required">*</span></label>
+                            <input type="text" id="editShopName" required placeholder="请输入店铺名称">
+                            <div class="field-error" id="editShopName-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>店铺评分</label>
+                            <input type="number" id="editShopRating" min="0" max="5" step="0.01" placeholder="0.00" value="0.00">
+                            <small class="form-hint">评分范围：0.00 - 5.00</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>店铺描述</label>
+                        <textarea id="editShopDescription" rows="3" placeholder="请输入店铺描述"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>联系人</label>
+                            <input type="text" id="editShopContactName" placeholder="请输入店铺联系人">
+                            <div class="field-error" id="editShopContactName-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>联系电话</label>
+                            <input type="tel" id="editShopContactPhone" placeholder="请输入联系电话">
+                            <div class="field-error" id="editShopContactPhone-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>联系人邮箱</label>
+                            <input type="email" id="editShopContactEmail" placeholder="请输入联系人邮箱">
+                            <div class="field-error" id="editShopContactEmail-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>粉丝量</label>
+                            <input type="number" id="editShopFollowersCount" min="0" placeholder="0" value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>店铺地址</label>
+                        <div class="address-selector">
+                            <div class="form-group">
+                                <select id="editShopProvince" onchange="onProvinceChange('editShop')">
+                                    <option value="">-- 请选择省份 --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <select id="editShopCity" onchange="onCityChange('editShop')" disabled>
+                                    <option value="">-- 请选择城市 --</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <select id="editShopDistrict" disabled>
+                                    <option value="">-- 请选择区县 --</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group address-detail-row">
+                            <input type="text" id="editShopAddressDetail" placeholder="请输入详细地址（如街道、门牌号）">
+                        </div>
+                        <div class="field-error" id="editShopAddress-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>账户状态</label>
+                        <select id="editShopStatus">
+                            <option value="active">正常</option>
+                            <option value="disabled">禁用</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeShopEditModal()">取消</button>
+                <button class="btn btn-primary" onclick="document.getElementById('shopEditForm').requestSubmit()">
+                    <span>💾</span> 保存更改
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/china-address-data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 当前页面状态
+        let shopPageState = {
+            shops: [],
+            pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+            searchKeyword: '',
+            statusFilter: '',
+            selectedIds: [],
+            currentViewShopId: null,
+            currentEditShopId: null,
+            isLoading: false
+        };
+
+        // 初始化页面
+        async function initMerchantShopPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 初始化地址选择器
+            initAddressSelector('editShop');
+            initAddressSelector('addShop');
+
+            // 加载店铺列表
+            await loadShopList();
+
+            // 检查URL参数（从账户信息页跳转过来）
+            checkUrlParams();
+        }
+
+        // 检查URL参数
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const accountId = urlParams.get('accountId');
+            const shopId = urlParams.get('shop_id');
+            const from = urlParams.get('from');
+
+            if (from === 'account' && accountId) {
+                // 从账户信息页跳转过来，尝试获取对应的店铺信息
+                setTimeout(async () => {
+                    try {
+                        const shop = await getMerchantShopByAccountAPI(parseInt(accountId));
+                        if (shop) {
+                            shopPageState.currentViewShopId = shop.id;
+                            viewShopDetail(shop.id);
+                        }
+                    } catch (error) {
+                        console.log('未找到关联的店铺信息');
+                    }
+                }, 500);
+            } else if (shopId) {
+                shopPageState.currentViewShopId = parseInt(shopId);
+                setTimeout(() => viewShopDetail(parseInt(shopId)), 500);
+            }
+        }
+
+        // 加载店铺列表
+        async function loadShopList() {
+            shopPageState.isLoading = true;
+            showLoading();
+
+            try {
+                const result = await getMerchantShopsListAPI({
+                    page: shopPageState.pagination.page,
+                    limit: shopPageState.pagination.limit,
+                    search: shopPageState.searchKeyword,
+                    status: shopPageState.statusFilter
+                });
+
+                // 后端返回格式: { success: true, data: { shops: [...], pagination: {...} } }
+                const resultData = result.data || {};
+                shopPageState.shops = resultData.shops || [];
+                shopPageState.pagination = resultData.pagination || {
+                    page: 1,
+                    limit: 10,
+                    total: 0,
+                    totalPages: 0
+                };
+                renderShopList();
+            } catch (error) {
+                showToast('加载店铺列表失败：' + error.message, 'error');
+            } finally {
+                shopPageState.isLoading = false;
+                hideLoading();
+            }
+        }
+
+        // 显示加载状态
+        function showLoading() {
+            const tbody = document.getElementById('shopTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="u-center-pad40-secondary">
+                        <span class="loading-spinner"></span> 正在加载数据...
+                    </td>
+                </tr>
+            `;
+        }
+
+        // 隐藏加载状态
+        function hideLoading() {
+            // 加载完成后会自动渲染
+        }
+
+        // 渲染店铺列表
+        function renderShopList() {
+            const tbody = document.getElementById('shopTableBody');
+            const emptyState = document.getElementById('shopEmptyState');
+            const pagination = document.getElementById('shopPagination');
+
+            // 渲染表格
+            if (shopPageState.shops.length === 0) {
+                tbody.innerHTML = '';
+                showElementAs(emptyState, 'block');
+                hideElement(document.getElementById('shopTable'));
+            } else {
+                hideElement(emptyState);
+                showElementAs(document.getElementById('shopTable'), 'table');
+
+                tbody.innerHTML = shopPageState.shops.map(shop => {
+                    // 格式化地址（后端返回的 address 已经是对象格式）
+                    let address = '';
+                    if (shop.address && typeof shop.address === 'object') {
+                        const addr = shop.address;
+                        address = [addr.province, addr.city, addr.district, addr.detail].filter(Boolean).join(' ');
+                    }
+                    if (!address) address = '-';
+
+                    // 格式化评分
+                    const ratingDisplay = shop.rating ? `⭐ ${parseFloat(shop.rating).toFixed(2)}` : '暂无评分';
+
+                    return `
+                    <tr data-id="${shop.id}">
+                        <td>
+                            <input type="checkbox" class="shop-checkbox" value="${shop.id}"
+                                onchange="toggleShopSelect(${shop.id})"
+                                ${shopPageState.selectedIds.includes(shop.id) ? 'checked' : ''}>
+                        </td>
+                        <td>${shop.id}</td>
+                        <td>
+                            <img class="merchant-avatar-cell"
+                                src="${shop.logo || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="%23666" stroke-width="1"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M3 9h18"/%3E%3Cpath d="M9 21V9"/%3E%3C/svg%3E'}"
+                                alt="Logo"
+                                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23666%22 stroke-width=%221%22%3E%3Crect x=%223%22 y=%223%22 width=%2218%22 height=%2218%22 rx=%222%22/%3E%3Cpath d=%22M3 9h18%22/%3E%3Cpath d=%22M9 21V9%22/%3E%3C/svg%3E'">
+                        </td>
+                        <td class="merchant-name-cell">${shop.shopName || '-'}</td>
+                        <td>${shop.contactName || '-'}</td>
+                        <td>${shop.contactPhone || '-'}</td>
+                        <td class="u-ellipsis-max200" title="${address}">${address}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="merchant-shop-view.html?id=${shop.id}&accountId=${shop.accountId}" class="action-btn action-btn-view">查看</a>
+                                <a href="merchant-shop-edit.html?id=${shop.id}&accountId=${shop.accountId}" class="action-btn action-btn-edit">编辑</a>
+                                <button class="action-btn action-btn-delete" onclick="deleteShop(${shop.id})">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('');
+            }
+
+            // 渲染分页
+            renderShopPagination();
+
+            // 更新批量操作栏
+            updateShopBatchActions();
+        }
+
+        // 渲染分页
+        function renderShopPagination() {
+            const pagination = document.getElementById('shopPagination');
+            const { page, limit, total, totalPages } = shopPageState.pagination;
+            const startItem = (page - 1) * limit + 1;
+            const endItem = Math.min(page * limit, total);
+
+            let html = `
+                <div class="u-mr-auto-text14-secondary">
+                    显示 ${total > 0 ? startItem : 0}-${endItem} ，共 ${total} 条
+                </div>
+                <div class="u-flex-gap-8">
+            `;
+
+            // 上一页
+            html += `<button ${page === 1 ? 'disabled' : ''}
+                onclick="goToShopPage(${page - 1})">上一页</button>`;
+
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= page - 2 && i <= page + 2)) {
+                    html += `<button class="${i === page ? 'active' : ''}"
+                        onclick="goToShopPage(${i})">${i}</button>`;
+                } else if (i === page - 3 || i === page + 3) {
+                    html += `<button disabled>...</button>`;
+                }
+            }
+
+            // 下一页
+            html += `<button ${page === totalPages || totalPages === 0 ? 'disabled' : ''}
+                onclick="goToShopPage(${page + 1})">下一页</button>`;
+
+            html += `
+                    <select onchange="changeShopPageSize(this.value)" class="u-select-base">
+                        <option value="10" ${limit === 10 ? 'selected' : ''}>10条/页</option>
+                        <option value="20" ${limit === 20 ? 'selected' : ''}>20条/页</option>
+                        <option value="50" ${limit === 50 ? 'selected' : ''}>50条/页</option>
+                    </select>
+                </div>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        // 搜索处理
+        function handleShopSearch(event) {
+            if (event.key === 'Enter') {
+                searchShopList();
+            }
+        }
+
+        function searchShopList() {
+            shopPageState.searchKeyword = document.getElementById('shopSearchInput').value.trim();
+            shopPageState.pagination.page = 1;
+            loadShopList();
+        }
+
+        // 状态筛选
+        function filterShopList() {
+            shopPageState.statusFilter = document.getElementById('shopStatusFilter').value;
+            shopPageState.pagination.page = 1;
+            loadShopList();
+        }
+
+        // 翻页
+        async function goToShopPage(page) {
+            shopPageState.pagination.page = page;
+            await loadShopList();
+        }
+
+        // 每页条数
+        async function changeShopPageSize(size) {
+            shopPageState.pagination.limit = parseInt(size);
+            shopPageState.pagination.page = 1;
+            await loadShopList();
+        }
+
+        // 选择操作
+        function toggleSelectAllShops() {
+            const selectAll = document.getElementById('shopSelectAll').checked;
+
+            if (selectAll) {
+                shopPageState.selectedIds = shopPageState.shops.map(s => s.id);
+                document.querySelectorAll('.shop-checkbox').forEach(cb => cb.checked = true);
+            } else {
+                shopPageState.selectedIds = [];
+                document.querySelectorAll('.shop-checkbox').forEach(cb => cb.checked = false);
+            }
+
+            updateShopBatchActions();
+        }
+
+        function toggleShopSelect(id) {
+            const index = shopPageState.selectedIds.indexOf(id);
+            if (index > -1) {
+                shopPageState.selectedIds.splice(index, 1);
+            } else {
+                shopPageState.selectedIds.push(id);
+            }
+
+            // 更新全选框状态
+            const selectAll = document.getElementById('shopSelectAll');
+            selectAll.checked = shopPageState.selectedIds.length === shopPageState.shops.length &&
+                shopPageState.shops.length > 0;
+
+            updateShopBatchActions();
+        }
+
+        function updateShopBatchActions() {
+            const batchActions = document.getElementById('shopBatchActions');
+            const countSpan = document.getElementById('selectedShopCount');
+
+            if (shopPageState.selectedIds.length > 0) {
+                showElementAs(batchActions, 'flex');
+                countSpan.textContent = shopPageState.selectedIds.length;
+            } else {
+                hideElement(batchActions);
+            }
+        }
+
+        function clearShopSelection() {
+            shopPageState.selectedIds = [];
+            document.querySelectorAll('.shop-checkbox').forEach(cb => cb.checked = false);
+            document.getElementById('shopSelectAll').checked = false;
+            updateShopBatchActions();
+        }
+
+        // 批量删除
+        async function batchDeleteShops() {
+            if (shopPageState.selectedIds.length === 0) {
+                showToast('请先选择要删除的店铺', 'warning');
+                return;
+            }
+
+            showConfirmModal(
+                '批量删除店铺',
+                `确定要删除选中的 ${shopPageState.selectedIds.length} 个店铺吗？此操作不可恢复。`,
+                async () => {
+                    let successCount = 0;
+                    for (const id of shopPageState.selectedIds) {
+                        try {
+                            await deleteMerchantShopAPI(id);
+                            successCount++;
+                        } catch (error) {
+                            console.error(`删除店铺 ${id} 失败:`, error);
+                        }
+                    }
+
+                    showToast(`成功删除 ${successCount} 个店铺`, 'success');
+                    clearShopSelection();
+                    await loadShopList();
+                }
+            );
+        }
+
+        // 查看详情
+        async function viewShopDetail(id) {
+            try {
+                const shop = await getMerchantShopDetailAPI(id);
+
+                shopPageState.currentViewShopId = shop.id;
+
+                // 填充详情
+                document.getElementById('viewShopId').textContent = shop.id;
+                document.getElementById('viewShopName').textContent = shop.shopName || '-';
+                document.getElementById('viewShopRating').textContent = shop.rating ? `⭐ ${parseFloat(shop.rating).toFixed(2)}` : '暂无评分';
+                document.getElementById('viewShopFollowers').textContent = (shop.followers_count || 0) + ' 人';
+                document.getElementById('viewShopDescription').textContent = shop.description || '暂无描述';
+                document.getElementById('viewShopContactName').textContent = shop.contactName || '-';
+                document.getElementById('viewShopContactPhone').textContent = shop.contactPhone || '-';
+                document.getElementById('viewShopContactEmail').textContent = shop.contactEmail || '-';
+                document.getElementById('viewShopStatus').innerHTML = `
+                    <span class="status-badge status-${shop.status || 'active'}">
+                        ${shop.status === 'active' ? '正常' : '禁用'}
+                    </span>
+                `;
+
+                // 格式化地址
+                let addressText = '暂无地址';
+                if (shop.address) {
+                    const addr = shop.address;
+                    const parts = [addr.province, addr.city, addr.district, addr.detail].filter(Boolean);
+                    if (parts.length > 0) {
+                        addressText = parts.join(' ');
+                    }
+                }
+                document.getElementById('viewShopAddress').textContent = addressText;
+
+                // 显示弹窗
+                showElementAs(document.getElementById('shopViewModal'), 'flex');
+            } catch (error) {
+                showToast('获取店铺详情失败：' + error.message, 'error');
+            }
+        }
+
+        function closeShopViewModal() {
+            hideElement(document.getElementById('shopViewModal'));
+        }
+
+        // 跳转到账户信息页
+        function switchToAccountInfoFromShop() {
+            if (shopPageState.currentViewShopId) {
+                // 获取店铺对应的账户ID
+                const shop = shopPageState.shops.find(s => s.id === shopPageState.currentViewShopId);
+                if (shop && shop.accountId) {
+                    window.location.href = `merchant-account.html?shop_id=${shopPageState.currentViewShopId}&accountId=${shop.accountId}&from=info`;
+                } else {
+                    window.location.href = `merchant-account.html?shop_id=${shopPageState.currentViewShopId}&from=info`;
+                }
+            } else {
+                window.location.href = 'merchant-account.html';
+            }
+        }
+
+        // 编辑店铺
+        async function editShop(id) {
+            try {
+                const shop = await getMerchantShopDetailAPI(id);
+                if (!shop) {
+                    showToast('店铺不存在', 'error');
+                    return;
+                }
+
+                shopPageState.currentEditShopId = id;
+
+                // 填充表单
+                document.getElementById('editShopId').value = shop.id;
+                document.getElementById('editShopName').value = shop.shopName || '';
+                document.getElementById('editShopRating').value = shop.rating || 0;
+                document.getElementById('editShopDescription').value = shop.description || '';
+                document.getElementById('editShopContactName').value = shop.contactName || '';
+                document.getElementById('editShopContactPhone').value = shop.contactPhone || '';
+                document.getElementById('editShopContactEmail').value = shop.contactEmail || '';
+                document.getElementById('editShopFollowersCount').value = shop.followers_count || 0;
+                document.getElementById('editShopStatus').value = shop.status || 'active';
+
+                // 设置地址
+                if (shop.address) {
+                    setAddressSelector('editShop', shop.address);
+                } else {
+                    // 重置地址选择器
+                    resetAddressSelector('editShop');
+                }
+
+                // 显示弹窗
+                showElementAs(document.getElementById('shopEditModal'), 'flex');
+            } catch (error) {
+                showToast('获取店铺信息失败：' + error.message, 'error');
+            }
+        }
+
+        function closeShopEditModal() {
+            hideElement(document.getElementById('shopEditModal'));
+            shopPageState.currentEditShopId = null;
+        }
+
+        function editShopFromView() {
+            if (shopPageState.currentViewShopId) {
+                closeShopViewModal();
+                editShop(shopPageState.currentViewShopId);
+            }
+        }
+
+        // 保存店铺信息
+        async function handleSaveShop(event) {
+            event.preventDefault();
+
+            const shopId = document.getElementById('editShopId').value;
+            const shopName = document.getElementById('editShopName').value.trim();
+            const rating = parseFloat(document.getElementById('editShopRating').value) || 0;
+            const description = document.getElementById('editShopDescription').value.trim();
+            const contactName = document.getElementById('editShopContactName').value.trim();
+            const contactPhone = document.getElementById('editShopContactPhone').value.trim();
+            const contactEmail = document.getElementById('editShopContactEmail').value.trim();
+            const followersCount = parseInt(document.getElementById('editShopFollowersCount').value) || 0;
+            const status = document.getElementById('editShopStatus').value;
+
+            // 验证
+            if (!shopName) {
+                showFieldError('editShopName', '请输入店铺名称');
+                return;
+            }
+
+            // 获取地址数据
+            const addressData = getAddressData('editShop');
+
+            try {
+                const shopData = {
+                    shop_name: shopName,
+                    rating: rating,
+                    description: description,
+                    contact_name: contactName,
+                    contact_phone: contactPhone,
+                    contact_email: contactEmail,
+                    followers_count: followersCount,
+                    status: status,
+                    address: addressData
+                };
+
+                await updateMerchantShopAPI(parseInt(shopId), shopData);
+
+                showToast('店铺信息更新成功', 'success');
+                closeShopEditModal();
+                await loadShopList();
+            } catch (error) {
+                showToast('更新失败：' + error.message, 'error');
+            }
+        }
+
+        // 删除店铺
+        async function deleteShop(id) {
+            try {
+                const shop = await getMerchantShopDetailAPI(id);
+                if (!shop) {
+                    showToast('店铺不存在', 'error');
+                    return;
+                }
+
+                const shopName = shop.shopName || '该店铺';
+
+                showConfirmModal(
+                    '删除店铺',
+                    `确定要删除店铺 "${shopName}" 吗？此操作不可恢复。`,
+                    async () => {
+                        await deleteMerchantShopAPI(id);
+                        showToast('店铺删除成功', 'success');
+                        await loadShopList();
+                    }
+                );
+            } catch (error) {
+                showToast('删除失败：' + error.message, 'error');
+            }
+        }
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initMerchantShopPage();
+        });
+    </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>子分类管理 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+    <link rel="stylesheet" href="css/pages/child-categories.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu" id="submenu-merchants">
+                        <li><a href="merchant-account.html" class="submenu-item" data-page="merchant-account">账户信息</a></li>
+                        <li><a href="merchant-info.html" class="submenu-item" data-page="merchant-info">店铺信息</a></li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item active" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>子分类管理</h1>
+                </div>
+                <div class="header-right">
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="content-section">
+                    <!-- 父分类 Hero 卡片 -->
+                    <div class="parent-hero-card" id="parentHeroCard">
+                        <div class="hero-content">
+                            <div class="hero-left">
+                                <div class="hero-icon" id="heroIcon">📁</div>
+                                <div class="hero-info">
+                                    <div class="hero-title" id="heroTitle">加载中...</div>
+                                    <div class="hero-stats" id="heroStats">
+                                        <span>-- 个子分类</span>
+                                        <span>|</span>
+                                        <span>-- 件商品</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="hero-right">
+                                <div class="hero-status">
+                                    <span class="status-badge" id="heroStatus">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hero-actions">
+                            <a href="categories.html" class="btn-back">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                                返回分类列表
+                            </a>
+                            <a href="#" class="btn-add" id="addChildBtn" onclick="navigateToAddChild()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                新增子分类
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 子分类卡片网格 -->
+                    <div class="child-cards-scroll">
+                        <div class="child-cards-grid" id="childCardsGrid">
+                            <div class="empty-grid-state">
+                                <div class="empty-icon">📦</div>
+                                <div class="empty-text">加载中...</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 保存排序按钮 -->
+    <button class="save-sort-btn" id="saveSortBtn" onclick="saveCategoryOrder()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+        </svg>
+        保存排序
+    </button>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="confirm-modal u-display-none">
+        <div class="confirm-modal-overlay" onclick="closeConfirmModal()"></div>
+        <div class="confirm-modal-content u-maxw-400">
+            <div class="confirm-modal-header">
+                <h3 id="confirmModalTitle">确认删除</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmModalMessage">确定要删除此分类吗？</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button class="btn btn-secondary" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" onclick="handleConfirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 获取父分类ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const parentId = parseInt(urlParams.get('parentId')) || 0;
+
+        // 状态管理
+        let categoryState = {
+            parentCategory: null,
+            categories: [],
+            pendingAction: null
+        };
+
+        let dragSrcEl = null;
+
+        // 默认图标
+        const defaultIcons = {
+            1: '📦',
+            2: '👕',
+            3: '�食品',
+            4: '📚',
+            5: '🏠',
+            6: '🎮',
+            7: '👩‍🦰美妆',
+            8: '👟'
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParentCategory();
+            loadChildCategories();
+        });
+
+        // 加载父分类信息
+        async function loadParentCategory() {
+            if (!parentId) {
+                document.getElementById('heroTitle').textContent = '未选择父分类';
+                return;
+            }
+
+            try {
+                const response = await adminApiRequest(`/categories/admin/${parentId}`, {
+                    method: 'GET'
+                });
+
+                if (response.success) {
+                    categoryState.parentCategory = response.data;
+                    const parent = response.data;
+
+                    // 更新 Hero 卡片
+                    document.getElementById('heroTitle').textContent = parent.name || '未知分类';
+
+                    // 处理图标
+                    const iconValue = parent.icon || '📁';
+                    const heroIcon = document.getElementById('heroIcon');
+                    if (iconValue.startsWith('http') || iconValue.startsWith('data:')) {
+                        heroIcon.innerHTML = `<img src="${iconValue}" alt="图标" onerror="this.parentElement.textContent='📁'">`;
+                    } else {
+                        heroIcon.textContent = iconValue;
+                    }
+
+                    // 更新统计信息
+                    const childCount = parent.children ? parent.children.length : 0;
+                    const productCount = parent.product_count || 0;
+                    document.getElementById('heroStats').innerHTML = `
+                        <span>${childCount} 个子分类</span>
+                        <span class="stat-divider"></span>
+                        <span>${productCount} 件商品</span>
+                    `;
+
+                    // 更新状态
+                    const statusText = parent.status === 'active' ? '已启用' : '已禁用';
+                    document.getElementById('heroStatus').textContent = statusText;
+
+                    // 更新页面标题
+                    document.title = (parent.name || '子分类') + ' - 子分类管理 - 管理员后台';
+
+                    // 更新新增按钮链接
+                    document.getElementById('addChildBtn').href = `category-form.html?parentId=${parentId}`;
+                } else {
+                    document.getElementById('heroTitle').textContent = '父分类不存在';
+                }
+            } catch (error) {
+                console.error('加载父分类错误:', error);
+                document.getElementById('heroTitle').textContent = '加载失败';
+            }
+        }
+
+        // 导航到新增子分类
+        function navigateToAddChild() {
+            event.preventDefault();
+            if (parentId) {
+                window.location.href = `category-form.html?parentId=${parentId}`;
+            }
+        }
+
+        // 导航到商品列表页面（点击子分类卡片时）
+        function navigateToProductList(id, name) {
+            console.log('Navigating to product list, categoryId:', id, 'name:', name);
+            window.location.href = `products.html?category=${id}`;
+        }
+
+        // 加载子分类列表
+        async function loadChildCategories() {
+            const grid = document.getElementById('childCardsGrid');
+
+            try {
+                const response = await adminApiRequest('/categories/admin/list', {
+                    method: 'GET'
+                });
+
+                if (response.success) {
+                    let allCategories = response.data || [];
+
+                    // 转换为树形结构
+                    let categories = [];
+                    if (allCategories.length > 0 && allCategories[0].hasOwnProperty('parent_id')) {
+                        categories = buildCategoryTree(allCategories);
+                    } else {
+                        categories = allCategories.map(cat => ({
+                            ...cat,
+                            children: cat.children || []
+                        }));
+                    }
+
+                    // 找到父分类
+                    const parentCategory = findCategory(categories, parentId);
+
+                    if (parentCategory && parentCategory.children) {
+                        categoryState.categories = parentCategory.children;
+                        renderChildCardsGrid(parentCategory.children);
+                    } else {
+                        categoryState.categories = [];
+                        renderEmptyGridState();
+                    }
+                } else {
+                    showToast(response.message || '获取分类列表失败', 'error');
+                }
+            } catch (error) {
+                console.error('加载分类列表错误:', error);
+                showToast('获取分类列表失败', 'error');
+            }
+        }
+
+        // 渲染子分类卡片网格
+        function renderChildCardsGrid(categories) {
+            const grid = document.getElementById('childCardsGrid');
+
+            if (!categories || categories.length === 0) {
+                renderEmptyGridState();
+                return;
+            }
+
+            let html = '';
+            categories.forEach((cat, idx) => {
+                html += renderChildCard(cat, idx);
+            });
+
+            // 追加新增占位卡片
+            html += `
+                <a href="category-form.html?parentId=${parentId}" class="child-card-add">
+                    <div class="add-icon">+</div>
+                    <div class="add-text">添加子分类</div>
+                </a>
+            `;
+
+            grid.innerHTML = html;
+            applyChildCardAnimationDelay();
+            initCardDragAndDrop();
+        }
+
+        // 渲染单个子分类卡片
+        function renderChildCard(category, index) {
+            const statusClass = category.status === 'active' ? 'active' : 'disabled';
+            const statusText = category.status === 'active' ? '已启用' : '已禁用';
+            const iconValue = category.icon || '📦';
+            const productCount = category.product_count || 0;
+
+            let iconHtml;
+            if (iconValue.startsWith('http') || iconValue.startsWith('data:')) {
+                iconHtml = `<img src="${iconValue}" alt="图标" onerror="this.parentElement.textContent='📦'">`;
+            } else {
+                iconHtml = iconValue;
+            }
+
+            return `
+                <div class="child-card child-card-clickable" data-id="${category.id}" data-anim-delay="${index * 0.05}" draggable="true" onclick="navigateToProductList(${category.id}, '${escapeHtml(category.name)}')">
+                    <div class="card-sort" title="拖拽调整排序" onclick="event.stopPropagation()">${index + 1}</div>
+                    <div class="card-status">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="card-icon">${iconHtml}</div>
+                    <div class="card-name">${escapeHtml(category.name)}</div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <span>商品</span>
+                            <span class="stat-value">${productCount}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>编号</span>
+                            <span class="stat-value">${String(index + 1).padStart(2, '0')}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions" onclick="event.stopPropagation()">
+                        <a href="category-form.html?id=${category.id}&parentId=${parentId}" class="action-btn action-btn-edit">编辑</a>
+                        <button class="action-btn action-btn-delete" onclick="deleteCategoryConfirm(${category.id}, '${escapeHtml(category.name)}')">删除</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染空状态
+        function renderEmptyGridState() {
+            const grid = document.getElementById('childCardsGrid');
+            grid.innerHTML = `
+                <div class="empty-grid-state">
+                    <div class="empty-icon">📦</div>
+                    <div class="empty-text">暂无子分类</div>
+                    <a href="category-form.html?parentId=${parentId}" class="btn btn-primary">+ 添加子分类</a>
+                </div>
+            `;
+        }
+
+        function applyChildCardAnimationDelay() {
+            document.querySelectorAll('.child-card[data-anim-delay]').forEach(card => {
+                const delay = parseFloat(card.dataset.animDelay || '0');
+                card.style.animationDelay = `${delay}s`;
+            });
+        }
+
+        // 初始化卡片拖拽排序
+        function initCardDragAndDrop() {
+            const cards = document.querySelectorAll('.child-card[draggable="true"]');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', handleCardDragStart);
+                card.addEventListener('dragend', handleCardDragEnd);
+                card.addEventListener('dragover', handleCardDragOver);
+                card.addEventListener('drop', handleCardDrop);
+                card.addEventListener('dragenter', handleCardDragEnter);
+                card.addEventListener('dragleave', handleCardDragLeave);
+            });
+        }
+
+        let draggedCard = null;
+
+        function handleCardDragStart(e) {
+            draggedCard = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleCardDragEnd(e) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.child-card').forEach(card => {
+                card.classList.remove('drag-over');
+            });
+            draggedCard = null;
+        }
+
+        function handleCardDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleCardDragEnter(e) {
+            e.preventDefault();
+            if (this !== draggedCard) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleCardDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleCardDrop(e) {
+            e.preventDefault();
+            if (draggedCard && this !== draggedCard) {
+                const srcId = draggedCard.dataset.id;
+                const targetId = this.dataset.id;
+
+                // 交换位置
+                const srcIndex = categoryState.categories.findIndex(c => c.id == srcId);
+                const targetIndex = categoryState.categories.findIndex(c => c.id == targetId);
+
+                if (srcIndex > -1 && targetIndex > -1) {
+                    const [removed] = categoryState.categories.splice(srcIndex, 1);
+                    categoryState.categories.splice(targetIndex, 0, removed);
+                }
+
+                // 重新渲染
+                renderChildCardsGrid(categoryState.categories);
+            }
+            this.classList.remove('drag-over');
+        }
+
+        // 将扁平分类数据转换为树形结构
+        function buildCategoryTree(flatCategories) {
+            const categoryMap = {};
+            const rootCategories = [];
+
+            flatCategories.forEach(cat => {
+                const numId = Number(cat.id);
+                const existingChildren = cat.children && Array.isArray(cat.children) ? cat.children : [];
+                categoryMap[numId] = { ...cat, id: numId, children: existingChildren };
+            });
+
+            flatCategories.forEach(cat => {
+                const category = categoryMap[Number(cat.id)];
+                const parentIdVal = cat.parent_id;
+                const isRoot = !parentIdVal || parentIdVal === 0 || parentIdVal === '0';
+
+                if (isRoot) {
+                    rootCategories.push(category);
+                } else {
+                    const numParentId = Number(parentIdVal);
+                    if (categoryMap[numParentId]) {
+                        categoryMap[numParentId].children.push(category);
+                    } else {
+                        rootCategories.push(category);
+                    }
+                }
+            });
+
+            return rootCategories;
+        }
+
+        // 查找分类
+        function findCategory(categories, id) {
+            const searchId = Number(id);
+            for (const cat of categories) {
+                if (Number(cat.id) === searchId) {
+                    return cat;
+                }
+                if (cat.children && cat.children.length > 0) {
+                    const found = findCategory(cat.children, searchId);
+                    if (found) return found;
+                }
+            }
+            return null;
+        }
+
+        // 渲染表格
+        function renderCategoryTable(tbody, categories) {
+            if (!categories || categories.length === 0) {
+                renderEmptyState(tbody);
+                return;
+            }
+
+            let html = '';
+            categories.forEach((category, index) => {
+                html += renderCategoryRow(category, index);
+            });
+
+            tbody.innerHTML = html;
+            initDragAndDrop();
+        }
+
+        // 渲染空状态
+        function renderEmptyState(tbody) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <div>暂无子分类</div>
+                        <a href="category-form.html?parentId=${parentId}" class="btn btn-primary u-mt-16">+ 添加子分类</a>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // 渲染分类行
+        function renderCategoryRow(category, index) {
+            const statusClass = category.status === 'active' ? 'active' : 'disabled';
+            const statusText = category.status === 'active' ? '已启用' : '已禁用';
+            const iconValue = category.icon || defaultIcons[category.level] || '📦';
+            const productCount = category.product_count || 0;
+
+            let iconHtml;
+            if (iconValue.startsWith('http') || iconValue.startsWith('data:')) {
+                iconHtml = `<img src="${iconValue}" alt="图标" onerror="this.parentElement.innerHTML='📦'">`;
+            } else {
+                iconHtml = iconValue;
+            }
+
+            return `
+                <tr class="category-row" data-id="${category.id}" draggable="true">
+                    <td class="table-sort-cell">
+                        <div class="sort-badge" title="拖拽调整排序">${index + 1}</div>
+                    </td>
+                    <td class="table-id-cell">${category.id}</td>
+                    <td class="table-icon-cell">
+                        <div class="table-icon">${iconHtml}</div>
+                    </td>
+                    <td class="table-name-cell">
+                        <div class="table-name">
+                            ${escapeHtml(category.name)}
+                        </div>
+                    </td>
+                    <td class="table-stats-cell">
+                        <span>📦 ${productCount}</span>
+                    </td>
+                    <td class="table-status-cell">
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </td>
+                    <td class="table-actions-cell">
+                        <div class="action-btns">
+                            <a href="category-form.html?id=${category.id}&parentId=${parentId}" class="action-btn action-btn-edit" title="编辑">
+                                编辑
+                            </a>
+                            <button class="action-btn action-btn-delete" onclick="deleteCategoryConfirm(${category.id}, '${escapeHtml(category.name)}')" title="删除">
+                                删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 拖拽排序
+        function initDragAndDrop() {
+            const rows = document.querySelectorAll('#categoryTableBody tr');
+
+            rows.forEach(row => {
+                row.addEventListener('dragstart', handleDragStart);
+                row.addEventListener('dragend', handleDragEnd);
+                row.addEventListener('dragover', handleDragOver);
+                row.addEventListener('dragleave', handleDragLeave);
+                row.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            dragSrcEl = this;
+            this.classList.add('dragging');
+            document.getElementById('saveSortBtn').classList.add('show');
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('#categoryTableBody tr').forEach(row => {
+                row.classList.remove('drag-over');
+            });
+            updateSortNumbers();
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (dragSrcEl !== this) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            if (dragSrcEl !== this) {
+                const srcId = dragSrcEl.dataset.id;
+                const targetId = this.dataset.id;
+
+                // 交换位置
+                const srcIndex = categoryState.categories.findIndex(c => c.id == srcId);
+                const targetIndex = categoryState.categories.findIndex(c => c.id == targetId);
+
+                if (srcIndex > -1 && targetIndex > -1) {
+                    const [removed] = categoryState.categories.splice(srcIndex, 1);
+                    categoryState.categories.splice(targetIndex, 0, removed);
+                }
+
+                // 重新渲染
+                const tbody = document.getElementById('categoryTableBody');
+                renderCategoryTable(tbody, categoryState.categories);
+            }
+        }
+
+        function updateSortNumbers() {
+            const rows = document.querySelectorAll('#categoryTableBody tr');
+            rows.forEach((row, index) => {
+                const badge = row.querySelector('.sort-badge');
+                if (badge) {
+                    badge.textContent = index + 1;
+                }
+            });
+        }
+
+        // 保存排序
+        async function saveCategoryOrder() {
+            const sortData = categoryState.categories.map((cat, index) => ({
+                id: cat.id,
+                sort_order: index + 1
+            }));
+
+            try {
+                const response = await adminApiRequest('/categories/admin/sort', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        parent_id: parentId,
+                        orders: sortData
+                    })
+                });
+
+                if (response.success) {
+                    showToast('排序保存成功', 'success');
+                    document.getElementById('saveSortBtn').classList.remove('show');
+                } else {
+                    showToast(response.message || '保存失败', 'error');
+                }
+            } catch (error) {
+                console.error('保存排序错误:', error);
+                showToast('保存失败', 'error');
+            }
+        }
+
+        // 删除确认
+        function deleteCategoryConfirm(id, name) {
+            categoryState.pendingAction = {
+                type: 'delete',
+                id: id,
+                name: name
+            };
+
+            document.getElementById('confirmModalTitle').textContent = '确认删除';
+            document.getElementById('confirmModalMessage').textContent =
+                `确定要删除分类 "${name}" 吗？此操作不可恢复。`;
+            showElementAs(document.getElementById('confirmModal'), 'flex');
+        }
+
+        async function handleConfirmAction() {
+            if (!categoryState.pendingAction) return;
+
+            const action = categoryState.pendingAction;
+
+            if (action.type === 'delete') {
+                try {
+                    const response = await adminApiRequest(`/categories/admin/${action.id}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.success) {
+                        showToast('删除成功', 'success');
+                        closeConfirmModal();
+                        loadChildCategories();
+                    } else {
+                        showToast(response.message || '删除失败', 'error');
+                    }
+                } catch (error) {
+                    console.error('删除分类错误:', error);
+                    showToast('删除分类失败', 'error');
+                }
+            }
+        }
+
+        function closeConfirmModal() {
+            hideElement(document.getElementById('confirmModal'));
+            categoryState.pendingAction = null;
+        }
+
+        // Toast 提示
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ'}</span>
+                <span class="toast-message">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // 侧边栏切换
+        function toggleSidebar() {
+            document.body.classList.toggle('sidebar-collapsed');
+        }
+    </script>
+</body>
+</html>

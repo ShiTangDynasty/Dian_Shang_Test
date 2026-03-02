@@ -1,0 +1,67 @@
+/* Extracted from add-account.html */
+
+.add-page-container { max-width: 900px; margin: 0 auto; padding: 24px; background: #e3eaf1; min-height: calc(100vh - 48px); border-radius: 12px; }
+        .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 6px; transition: all 0.2s ease; background: transparent; border: 1px solid transparent; }
+        .back-link:hover { background: var(--bg-secondary); color: var(--primary-color); border-color: var(--border-color); }
+        .add-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .add-header h1 { font-size: 24px; font-weight: 600; color: var(--text-primary); }
+        .add-card { background: #ffffff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1); padding: 32px; border: 1px solid #c5d3e0; }
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+        .card-header h2 { font-size: 18px; font-weight: 600; color: var(--text-primary); }
+        .card-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--primary-color); color: white; border-radius: 8px; font-size: 16px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: all 0.2s ease; background: var(--bg-primary); color: var(--text-primary); }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15); }
+        .required { color: var(--danger-color); }
+        .field-error { font-size: 12px; color: var(--danger-color); margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+        .field-error::before { content: "!"; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; background: var(--danger-color); color: white; border-radius: 50%; font-size: 10px; font-weight: bold; }
+        .form-hint { display: block; font-size: 12px; color: var(--text-tertiary); margin-top: 6px; }
+        .avatar-upload-container { display: flex; align-items: flex-start; gap: 24px; padding: 20px; background: var(--bg-secondary); border: 2px dashed var(--border-color); border-radius: 12px; transition: all 0.3s ease; }
+        .avatar-upload-container:hover { border-color: var(--primary-color); background: rgba(74, 144, 226, 0.05); }
+        .avatar-preview { width: 100px; height: 100px; border-radius: 50%; overflow: hidden; background: var(--bg-primary); border: 3px solid var(--border-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.3s ease; }
+        .avatar-preview:hover { border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2); }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-preview svg { width: 40px; height: 40px; fill: var(--text-tertiary); }
+        .avatar-preview .avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary); color: var(--text-tertiary); }
+        .avatar-preview .avatar-placeholder svg { width: 48px; height: 48px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+        .avatar-upload-controls { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; }
+        .btn-avatar-upload { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--bg-primary); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); cursor: pointer; transition: all 0.2s ease; font-size: 14px; font-weight: 500; }
+        .btn-avatar-upload:hover { background: var(--primary-color); border-color: var(--primary-color); color: white; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(74, 144, 226, 0.2); }
+        .btn-avatar-upload span:first-child { font-size: 16px; }
+        .btn-avatar-remove { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-primary); border: 2px solid var(--danger-color); border-radius: 8px; color: var(--danger-color); cursor: pointer; transition: all 0.2s ease; font-size: 14px; font-weight: 500; }
+        .btn-avatar-remove:hover { background: var(--danger-color); color: white; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(239, 68, 68, 0.2); }
+        .btn-avatar-remove span:first-child { font-size: 14px; }
+        .form-actions { display: flex; justify-content: center; gap: 16px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-color); }
+        .form-actions .btn { min-width: 140px; padding: 12px 28px; font-size: 15px; font-weight: 500; border-radius: 8px; transition: all 0.2s ease; }
+        .form-actions .btn-primary { background: var(--primary-color); border-color: var(--primary-color); }
+        .form-actions .btn-primary:hover { background: var(--primary-color-hover, #3a7bd5); border-color: var(--primary-color-hover, #3a7bd5); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(74, 144, 226, 0.3); }
+        .form-actions .btn-primary:active { transform: translateY(0); }
+        .form-actions .btn-secondary { background: var(--bg-secondary); border-color: var(--border-color); }
+        .form-actions .btn-secondary:hover { background: var(--bg-hover); border-color: var(--text-tertiary); transform: translateY(-2px); }
+        .form-actions .btn-secondary:active { transform: translateY(0); }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .loading-overlay .loading-spinner { width: 48px; height: 48px; border: 4px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .password-input-wrapper { position: relative; }
+        .password-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-tertiary); transition: color 0.2s; }
+        .password-toggle:hover { color: var(--text-primary); }
+        .password-toggle-icon { display: flex; align-items: center; justify-content: center; }
+        .password-toggle-icon svg { width: 20px; height: 20px; }
+
+        /* UI/UX 优化样式 */
+        .form-section { margin-bottom: 24px; }
+        .form-section-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .form-section-title::before { content: ''; width: 4px; height: 18px; background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%); border-radius: 2px; }
+        .avatar-section { display: flex; align-items: flex-start; gap: 32px; margin-bottom: 28px; }
+        .avatar-section .avatar-drop-zone { width: 120px; height: 120px; }
+        .avatar-section .avatar-info { flex: 1; padding-top: 8px; }
+        .avatar-section .avatar-info h4 { margin: 0 0 8px 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+        .avatar-section .avatar-info p { margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .inline-actions { display: flex; gap: 12px; margin-top: 12px; }
+        .inline-actions .btn { padding: 8px 16px; font-size: 13px; }
+
+        @media (max-width: 768px) { .add-page-container { padding: 16px; } .add-header { flex-direction: column; align-items: flex-start; gap: 12px; } .add-header h1 { font-size: 20px; } .add-card { padding: 20px; } .card-header { flex-direction: column; align-items: flex-start; gap: 8px; } .card-header h2 { font-size: 16px; } .avatar-upload-container { flex-direction: column; align-items: center; text-align: center; } .avatar-upload-controls { align-items: center; padding-top: 12px; } .form-actions { flex-direction: column; gap: 12px; } .form-actions .btn { width: 100%; } .avatar-section { flex-direction: column; align-items: center; text-align: center; gap: 16px; } .avatar-section .avatar-info { padding-top: 0; } .inline-actions { justify-content: center; } }
+        @media (max-width: 480px) { .add-page-container { padding: 12px; } .add-card { padding: 16px; border-radius: 8px; } .avatar-preview { width: 80px; height: 80px; } .form-group { margin-bottom: 16px; } .form-group input, .form-group select { padding: 10px 14px; } }

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商户管理 - 管理员后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/inline-utils.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>管理员后台</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">首页概览</span>
+                </a>
+                <a href="users.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">用户管理</span>
+                </a>
+                <!-- 商户管理下拉菜单 -->
+                <div class="nav-item-wrapper">
+                    <a href="merchant-account.html" class="nav-item has-submenu" id="nav-merchants">
+                        <span class="nav-icon">🏪</span>
+                        <span class="nav-text">商户管理</span>
+                        <span class="submenu-arrow">▼</span>
+                    </a>
+                    <ul class="submenu expanded" id="submenu-merchants">
+                        <li>
+                            <a href="merchant-account.html" class="submenu-item active" data-page="merchant-account">
+                                账户信息
+                            </a>
+                        </li>
+                        <li>
+                            <a href="merchant-info.html" class="submenu-item" data-page="merchant-info">
+                                店铺信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a href="products.html" class="nav-item">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-text">商品管理</span>
+                </a>
+                <a href="categories.html" class="nav-item" id="nav-categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">分类管理</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="handleAdminLogout()">退出登录</button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1>商户管理</h1>
+                </div>
+                <div class="header-right">
+                    <a href="add-merchant.html" class="btn btn-primary">+ 添加商户</a>
+                    <span class="user-name">管理员：<span id="adminName">admin</span></span>
+                </div>
+            </header>
+
+            <!-- 商户信息快速选择 -->
+            <section class="merchant-select-section">
+                <div class="select-container">
+                    <div class="select-group">
+                        <label for="merchantSelect">选择商户：</label>
+                        <select id="merchantSelect" class="merchant-dropdown" onchange="handleMerchantSelection()">
+                            <option value="">-- 请选择商户 --</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label for="accountInfoSelect">账户信息：</label>
+                        <select id="accountInfoSelect" class="info-dropdown" onchange="handleAccountInfoSelection()" disabled>
+                            <option value="">-- 请先选择商户 --</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label for="shopInfoSelect">店铺信息：</label>
+                        <select id="shopInfoSelect" class="info-dropdown" onchange="handleShopInfoSelection()" disabled>
+                            <option value="">-- 请先选择商户 --</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 信息预览区域 -->
+            <section id="infoPreviewSection" class="info-preview-section u-display-none">
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <h3 id="previewTitle">信息预览</h3>
+                        <button class="btn-close" onclick="closePreview()">×</button>
+                    </div>
+                    <div class="preview-content" id="previewContent">
+                        <!-- 预览内容将动态填充 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 搜索和筛选 -->
+            <section class="filter-section">
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <input type="text" id="merchantSearch" placeholder="搜索商户名称、联系人..." onkeyup="handleMerchantSearch(event)">
+                        <button onclick="performMerchantSearch()">搜索</button>
+                    </div>
+                    <div class="filter-group">
+                        <label>状态筛选：</label>
+                        <select id="merchantStatusFilter" onchange="applyMerchantFilters()">
+                            <option value="">全部</option>
+                            <option value="active">正常</option>
+                            <option value="disabled">禁用</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 商户列表 -->
+            <section class="content-section">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>商户名称</th>
+                                <th>联系人</th>
+                                <th>联系电话</th>
+                                <th>邮箱</th>
+                                <th>注册时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="merchantsTableBody">
+                            <!-- 商户列表将通过JS动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="merchantPagination">
+                    <!-- 分页控件将通过JS动态生成 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 确认弹窗 -->
+    <div id="confirmModal" class="confirm-modal u-display-none">
+        <div class="confirm-modal-overlay" onclick="closeConfirmModal()"></div>
+        <div class="confirm-modal-content">
+            <div class="confirm-modal-header">
+                <h3 id="confirmModalTitle">确认操作</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <p id="confirmModalMessage" class="u-whitespace-preline">确定要执行此操作吗？</p>
+            </div>
+            <div class="confirm-modal-footer">
+                <button class="btn btn-secondary" id="confirmModalCancel" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" id="confirmModalConfirm" onclick="handleConfirmAction()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+
+    <script src="js/api.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/layout/toast.js"></script>
+    <script src="js/layout/confirm-modal.js"></script>
+    <script src="js/layout/sidebar.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // 页面状态
+        let merchantsPageState = {
+            merchants: [],
+            pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+            searchKeyword: '',
+            statusFilter: '',
+            isLoading: false
+        };
+
+        // 初始化页面
+        async function initMerchantsPage() {
+            // 设置管理员名称
+            const adminName = localStorage.getItem('adminName') || 'admin';
+            document.getElementById('adminName').textContent = adminName;
+
+            // 加载商户列表
+            await loadMerchants();
+
+            // 初始化选择器
+            await initMerchantSelectors();
+        }
+
+        // 加载商户列表
+        async function loadMerchants() {
+            merchantsPageState.isLoading = true;
+
+            try {
+                const result = await getFullMerchantListAPI({
+                    page: merchantsPageState.pagination.page,
+                    limit: merchantsPageState.pagination.limit,
+                    search: merchantsPageState.searchKeyword
+                });
+
+                merchantsPageState.merchants = result.data || [];
+                merchantsPageState.pagination = result.pagination || {
+                    page: 1,
+                    limit: 10,
+                    total: 0,
+                    totalPages: 0
+                };
+                renderMerchantsTable();
+                renderMerchantPagination();
+            } catch (error) {
+                showToast('加载商户列表失败：' + error.message, 'error');
+            } finally {
+                merchantsPageState.isLoading = false;
+            }
+        }
+
+        // 渲染商户列表
+        function renderMerchantsTable() {
+            const tbody = document.getElementById('merchantsTableBody');
+
+            if (merchantsPageState.merchants.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="u-center-pad40-secondary">
+                            暂无商户数据
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = merchantsPageState.merchants.map(merchant => {
+                const statusText = merchant.status === 'active' ? '正常' : '禁用';
+                const statusClass = merchant.status === 'active' ? 'active' : 'disabled';
+                const createdAt = merchant.created_at ? new Date(merchant.created_at).toLocaleDateString('zh-CN') : '-';
+
+                return `
+                    <tr data-id="${merchant.id}">
+                        <td>${merchant.id}</td>
+                        <td class="merchant-name-cell">${merchant.username || '-'}</td>
+                        <td>${merchant.contact_name || '-'}</td>
+                        <td>${merchant.contact_phone || '-'}</td>
+                        <td>${merchant.email || '-'}</td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <span class="status-badge status-${statusClass}">${statusText}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn action-btn-edit" onclick="viewMerchantDetail(${merchant.id})">查看</button>
+                                <button class="action-btn action-btn-delete" onclick="deleteMerchant(${merchant.id})">删除</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 渲染分页
+        function renderMerchantPagination() {
+            const pagination = document.getElementById('merchantPagination');
+            const { page, limit, total, totalPages } = merchantsPageState.pagination;
+            const startItem = (page - 1) * limit + 1;
+            const endItem = Math.min(page * limit, total);
+
+            let html = `
+                <div class="u-mr-auto-text14-secondary">
+                    显示 ${total > 0 ? startItem : 0}-${endItem} ，共 ${total} 条
+                </div>
+                <div class="u-flex-gap-8">
+            `;
+
+            // 上一页
+            html += `<button ${page === 1 ? 'disabled' : ''}
+                onclick="goToMerchantPage(${page - 1})">上一页</button>`;
+
+            // 页码
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= page - 2 && i <= page + 2)) {
+                    html += `<button class="${i === page ? 'active' : ''}"
+                        onclick="goToMerchantPage(${i})">${i}</button>`;
+                } else if (i === page - 3 || i === page + 3) {
+                    html += `<button disabled>...</button>`;
+                }
+            }
+
+            // 下一页
+            html += `<button ${page === totalPages || totalPages === 0 ? 'disabled' : ''}
+                onclick="goToMerchantPage(${page + 1})">下一页</button>`;
+
+            html += `
+                    <select onchange="changeMerchantPageSize(this.value)" class="u-select-base">
+                        <option value="10" ${limit === 10 ? 'selected' : ''}>10条/页</option>
+                        <option value="20" ${limit === 20 ? 'selected' : ''}>20条/页</option>
+                        <option value="50" ${limit === 50 ? 'selected' : ''}>50条/页</option>
+                    </select>
+                </div>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        // 搜索处理
+        function handleMerchantSearch(event) {
+            if (event.key === 'Enter') {
+                performMerchantSearch();
+            }
+        }
+
+        function performMerchantSearch() {
+            merchantsPageState.searchKeyword = document.getElementById('merchantSearch').value.trim();
+            merchantsPageState.pagination.page = 1;
+            loadMerchants();
+        }
+
+        // 状态筛选
+        function applyMerchantFilters() {
+            merchantsPageState.statusFilter = document.getElementById('merchantStatusFilter').value;
+            merchantsPageState.pagination.page = 1;
+            loadMerchants();
+        }
+
+        // 翻页
+        async function goToMerchantPage(page) {
+            merchantsPageState.pagination.page = page;
+            await loadMerchants();
+        }
+
+        // 每页条数
+        async function changeMerchantPageSize(size) {
+            merchantsPageState.pagination.limit = parseInt(size);
+            merchantsPageState.pagination.page = 1;
+            await loadMerchants();
+        }
+
+        // 初始化商户选择器
+        async function initMerchantSelectors() {
+            try {
+                const result = await getFullMerchantListAPI({ limit: 100 });
+                const merchants = result.data || [];
+
+                const merchantSelect = document.getElementById('merchantSelect');
+                merchantSelect.innerHTML = '<option value="">-- 请选择商户 --</option>';
+
+                merchants.forEach(m => {
+                    const option = document.createElement('option');
+                    option.value = m.id;
+                    option.textContent = `${m.username || m.shop_name} (ID: ${m.id})`;
+                    merchantSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载商户选择器失败：', error);
+            }
+        }
+
+        // 处理商户选择
+        async function handleMerchantSelection() {
+            const merchantId = document.getElementById('merchantSelect').value;
+            const accountSelect = document.getElementById('accountInfoSelect');
+            const shopSelect = document.getElementById('shopInfoSelect');
+
+            if (!merchantId) {
+                accountSelect.innerHTML = '<option value="">-- 请先选择商户 --</option>';
+                accountSelect.disabled = true;
+                shopSelect.innerHTML = '<option value="">-- 请先选择商户 --</option>';
+                shopSelect.disabled = true;
+                hideElement(document.getElementById('infoPreviewSection'));
+                return;
+            }
+
+            try {
+                const fullMerchant = await getFullMerchantAPI(parseInt(merchantId));
+
+                // 填充账户信息选择器
+                accountSelect.innerHTML = '<option value="">-- 请选择账户 --</option>';
+                if (fullMerchant.account) {
+                    const accountOption = document.createElement('option');
+                    accountOption.value = fullMerchant.account.id;
+                    accountOption.textContent = `账户: ${fullMerchant.account.username} (${fullMerchant.account.email})`;
+                    accountSelect.appendChild(accountOption);
+                }
+                accountSelect.disabled = false;
+
+                // 填充店铺信息选择器
+                shopSelect.innerHTML = '<option value="">-- 请选择店铺 --</option>';
+                if (fullMerchant.shop) {
+                    const shopOption = document.createElement('option');
+                    shopOption.value = fullMerchant.shop.id;
+                    shopOption.textContent = `店铺: ${fullMerchant.shop.shopName || '未命名店铺'}`;
+                    shopSelect.appendChild(shopOption);
+                }
+                shopSelect.disabled = false;
+
+            } catch (error) {
+                showToast('获取商户信息失败：' + error.message, 'error');
+            }
+        }
+
+        // 处理账户信息选择
+        function handleAccountInfoSelection() {
+            const merchantId = document.getElementById('merchantSelect').value;
+            const accountId = document.getElementById('accountInfoSelect').value;
+
+            if (!merchantId || !accountId) return;
+
+            window.location.href = `merchant-account.html?shop_id=${merchantId}&account_id=${accountId}&from=merchants`;
+        }
+
+        // 处理店铺信息选择
+        function handleShopInfoSelection() {
+            const merchantId = document.getElementById('merchantSelect').value;
+            const shopId = document.getElementById('shopInfoSelect').value;
+
+            if (!merchantId || !shopId) return;
+
+            window.location.href = `merchant-info.html?account_id=${merchantId}&shop_id=${shopId}&from=merchants`;
+        }
+
+        // 查看商户详情
+        async function viewMerchantDetail(id) {
+            try {
+                const fullMerchant = await getFullMerchantAPI(id);
+
+                const previewSection = document.getElementById('infoPreviewSection');
+                const previewContent = document.getElementById('previewContent');
+                const previewTitle = document.getElementById('previewTitle');
+
+                previewTitle.textContent = `商户详情 (ID: ${id})`;
+
+                const account = fullMerchant.account || {};
+                const shop = fullMerchant.shop || {};
+
+                previewContent.innerHTML = `
+                    <div class="detail-card">
+                        <div class="detail-section">
+                            <h3>账户信息</h3>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label>登录账号</label>
+                                    <span>${account.username || '-'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>邮箱</label>
+                                    <span>${account.email || '-'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>状态</label>
+                                    <span class="status-badge status-${account.status || 'active'}">${account.status === 'active' ? '正常' : '禁用'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>最后登录</label>
+                                    <span>${account.last_login_at ? new Date(account.last_login_at).toLocaleString('zh-CN') : '暂无记录'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>店铺信息</h3>
+                            <div class="detail-grid">
+                                <div class="detail-item">
+                                    <label>店铺名称</label>
+                                    <span>${shop.shopName || '-'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>店铺评分</label>
+                                    <span>${shop.rating ? '⭐ ' + parseFloat(shop.rating).toFixed(2) : '暂无评分'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>粉丝数量</label>
+                                    <span>${shop.followersCount || 0}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>联系人</label>
+                                    <span>${shop.contactName || '-'}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <label>联系电话</label>
+                                    <span>${shop.contactPhone || '-'}</span>
+                                </div>
+                                <div class="detail-item full-width">
+                                    <label>店铺地址</label>
+                                    <span>${shop.address ? [shop.address.province, shop.address.city, shop.address.district, shop.address.detail].filter(Boolean).join(' ') : '暂无地址'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                showElementAs(previewSection, 'block');
+            } catch (error) {
+                showToast('获取商户详情失败：' + error.message, 'error');
+            }
+        }
+
+        // 关闭预览
+        function closePreview() {
+            hideElement(document.getElementById('infoPreviewSection'));
+        }
+
+        // 删除商户
+        async function deleteMerchant(id) {
+            showConfirmModal(
+                '删除商户',
+                `确定要删除该商户吗？此操作将同时删除账户信息和店铺信息，且不可恢复。`,
+                async () => {
+                    try {
+                        await deleteMerchantAPI(id);
+                        showToast('商户删除成功', 'success');
+                        await loadMerchants();
+                        await initMerchantSelectors();
+                    } catch (error) {
+                        showToast('删除失败：' + error.message, 'error');
+                    }
+                }
+            );
+        }
+
+        // 页面加载初始化
+        window.addEventListener('DOMContentLoaded', function() {
+            if (!isAdminLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            initMerchantsPage();
+        });
+    </script>
+</body>
+</html>
+
